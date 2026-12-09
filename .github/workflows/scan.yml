@@ -15,6 +15,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: darvas-scan
@@ -24,6 +26,9 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,10 +44,19 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
         run: python -m scanner.run --mode "${{ github.event.inputs.mode || 'auto' }}"
-      - name: Save results
+      - name: Save results (state only — chart files are published, not committed)
         run: |
           git config user.name "darvas-bot"
           git config user.email "darvas-bot@users.noreply.github.com"
           git add docs/data
           git diff --staged --quiet || git commit -m "scan $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M IST')"
           git pull --rebase --autostash && git push
+      - name: Package dashboard
+        if: hashFiles('docs/data/charts/*.json') != ''
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publish dashboard
+        id: deploy
+        if: hashFiles('docs/data/charts/*.json') != ''
+        uses: actions/deploy-pages@v4
