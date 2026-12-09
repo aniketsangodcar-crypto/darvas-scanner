@@ -27,7 +27,7 @@ GitHub's scheduler can start runs 5–20 minutes late. Market holidays are detec
 1. **Create a repo**: on github.com click **New repository** and name it e.g. `darvas-scanner`. Public repos get free unlimited Actions minutes and free Pages. Private repos also work: the free plan includes 2,000 min/month, and this uses roughly 400.
 2. **Upload the files**: unzip, then on the repo page choose **Add file → Upload files** and drag in *everything*, including the `.github` folder. On a Mac, press `Cmd+Shift+.` in Finder to show hidden folders. Commit.
 3. **Allow the bot to save results**: go to **Settings → Actions → General → Workflow permissions**, choose **Read and write permissions**, and save.
-4. **Turn on the dashboard**: go to **Settings → Pages**. Under Source, pick **Deploy from a branch**, then branch `main` and folder `/docs`. Save. Your dashboard will be at `https://<your-username>.github.io/darvas-scanner/`.
+4. **Turn on the dashboard**: go to **Settings → Pages** and set Source to **GitHub Actions**. Each scan publishes the site itself. Your dashboard will be at `https://<your-username>.github.io/darvas-scanner/`.
 5. **Email alerts (optional)**: go to **Settings → Secrets and variables → Actions → New repository secret** and add:
    - `SMTP_USER`: your Gmail address
    - `SMTP_PASS`: a Gmail **App Password** (Google Account → Security → 2-Step Verification → App passwords), not your normal password
@@ -43,8 +43,8 @@ scanner/darvas.py    ← box detection, breakout scoring, trailing stop
 scanner/data.py      ← NSE stock list + Yahoo Finance prices (free)
 scanner/run.py       ← runs the scan, keeps the paper-trade book, writes results
 scanner/notify.py    ← email alerts
-docs/index.html      ← dashboard (GitHub Pages)
-docs/data/*.json     ← results, written by the bot after each run
+docs/index.html      ← dashboard (GitHub Pages). Tap any stock for its box chart, volume check and trade plan
+docs/data/*.json     ← results, written by the bot after each run (per-stock chart files are published, not committed)
 tests/               ← offline test on simulated data: python -m tests.test_synthetic
 ```
 
