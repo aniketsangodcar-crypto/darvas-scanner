@@ -117,6 +117,10 @@ def analyse(symbol: str, df: pd.DataFrame, vol_frac: float, index_ret_63: float 
         + max(min(rs, 0.5), -0.5) * 40
     )
     risk = (price - box["bottom"]) / price if price > 0 else None
+    height = box["top"] - box["bottom"]
+    target = round(box["top"] + height, 2)          # measured move: box height added to the top
+    entry_ref = max(price, trigger)                 # where a buy would happen
+    rr = (target - entry_ref) / (entry_ref - box["bottom"]) if entry_ref > box["bottom"] else None
 
     return {
         "symbol": symbol,
@@ -137,6 +141,14 @@ def analyse(symbol: str, df: pd.DataFrame, vol_frac: float, index_ret_63: float 
         "hi52": round(hi52, 2),
         "rs_3m_pct": round(rs * 100, 1),
         "score": round(score, 1),
+        "trigger": round(trigger, 2),
+        "target": target,
+        "rr": round(rr, 2) if rr is not None else None,
+        "vol_avg50": int(vol50),
+        "vol_today": int(today["Volume"]),
+        "vol_projected": int(float(today["Volume"]) / vol_frac) if vol_frac > 0 else 0,
+        "vol_needed": int(C.MIN_VOLUME_RATIO * vol50),
+        "box_end": box["end"],
     }
 
 

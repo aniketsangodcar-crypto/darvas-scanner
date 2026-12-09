@@ -152,6 +152,31 @@ def process(data: dict[str, pd.DataFrame], idx: pd.DataFrame, now: pd.Timestamp,
     return latest, {"open": open_t, "closed": closed_t}, alerted, new_alerts, stop_events
 
 
+def write_charts(data: dict[str, pd.DataFrame], latest: dict, trades: dict, out_dir: Path, bars: int = 130) -> int:
+    """One small JSON per listed stock (last ~6 months of daily candles) for the detail view.
+    These are published with the site, not committed, so the repo history stays small."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json"):
+        old.unlink()
+    syms = {r["symbol"] for k in ("breakouts", "low_vol", "near", "in_box") for r in latest.get(k, [])}
+    syms |= {t["symbol"] for t in trades.get("open", [])}
+    syms |= {t["symbol"] for t in trades.get("closed", [])[-30:]}
+    n = 0
+    for s in sorted(syms):
+        df = data.get(s)
+        if df is None or df.empty:
+            continue
+        d = df.tail(bars)
+        payload = {
+            "d": [x.strftime("%Y-%m-%d") for x in d.index],
+            **{k[0].lower(): [round(float(v), 2) for v in d[k]] for k in ("Open", "High", "Low", "Close")},
+            "v": [int(v) if v == v else 0 for v in d["Volume"]],
+        }
+        (out_dir / f"{s}.json").write_text(json.dumps(payload, separators=(",", ":")))
+        n += 1
+    return n
+
+
 def main() -> None:
     from . import data as D
     from . import notify
@@ -184,6 +209,7 @@ def main() -> None:
     _save(OUT / "latest.json", latest)
     _save(OUT / "trades.json", trades)
     _save(OUT / "alerted.json", alerted)
+    print(f"Chart files written: {write_charts(data, latest, trades, OUT / 'charts')}")
     if mode == "eod":
         hist = _load(OUT / "history.json", [])
         hist = [h for h in hist if h["date"] != latest["session_date"]]
