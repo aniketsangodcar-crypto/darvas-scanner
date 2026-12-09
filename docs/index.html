@@ -173,7 +173,7 @@ function healthBlock(h){
   return `<div class="kv"><div><small>Last refresh</small><b>${esc(D.latest.generated_ist||'–')} IST</b><br><span class="small">${esc(D.latest.mode||'')}</span></div>
   <div><small>Universe</small><b>${num(h.universe,0)}</b><br><span class="small">${esc(h.universe_source||'')}</span></div>
   <div><small>Prices received</small><b>${num(dl.received,0)}</b><br><span class="small">usable ${num(h.usable,0)} · liquid ${num(h.liquid,0)}</span></div>
-  <div><small>Excluded</small><b>${num((ex.stale||{}).count||0,0)+((ex.short_history||{}).count||0)+((ex.bad_tick||{}).count||0)}</b><br><span class="small">stale ${(ex.stale||{}).count||0} · short ${(ex.short_history||{}).count||0} · bad data ${(ex.bad_tick||{}).count||0}</span></div>
+  <div><small>Excluded</small><b>${num(((ex.stale||{}).count||0)+((ex.short_history||{}).count||0)+((ex.bad_tick||{}).count||0),0)}</b><br><span class="small">stale ${(ex.stale||{}).count||0} · short ${(ex.short_history||{}).count||0} · bad data ${(ex.bad_tick||{}).count||0}</span></div>
   <div><small>Delivery data</small><b>${(h.delivery||{}).available?'Available':'N/A'}</b><br><span class="small">${esc((h.delivery||{}).latest||(h.delivery||{}).note||'')}</span></div>
   <div><small>Indices</small><b>${idx.nifty500?'N50 + N500':'Nifty 50'}</b><br><span class="small">VIX ${idx.india_vix?'yes':'N/A'} · sector indices ${(idx.sector_indices_loaded||[]).length}/${((idx.sector_indices_loaded||[]).length+(idx.sector_indices_missing||[]).length)}</span></div>
   <div><small>Alerts</small><b>${num((h.alerts||{}).count||0,0)}</b><br><span class="small">Telegram ${esc((h.alerts||{}).telegram||'–')} · email ${esc((h.alerts||{}).email||'–')}</span></div>
