@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Darvas Box Scanner · NSE</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--tx:#e7e9ee;--mut:#8a92a3;--acc:#e8c547;--up:#3fbf7f;--dn:#e5534b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px 16px 8px;max-width:1200px;margin:auto}
+h1{margin:0;font-size:20px}h1 span{color:var(--acc)}
+.meta{color:var(--mut);font-size:12px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:1200px;margin:10px auto;padding:0 16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:20px}.kpi small{color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1200px;margin:6px auto;padding:0 16px}
+nav button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;white-space:nowrap;font-size:13px}
+nav button.on{color:#111;background:var(--acc);border-color:var(--acc)}
+main{max-width:1200px;margin:auto;padding:8px 16px 40px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:500;cursor:pointer;position:sticky;top:0;background:var(--card)}
+th:first-child,td:first-child{text-align:left}
+td a{color:var(--tx);text-decoration:none;font-weight:600}td a:hover{color:var(--acc)}
+.up{color:var(--up)}.dn{color:var(--dn)}.tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#3a2f12;color:var(--acc);margin-left:4px}
+.note{color:var(--mut);font-size:12px;margin:10px 2px}.empty{padding:24px;text-align:center;color:var(--mut)}
+.reg-STRONG{color:var(--up)}.reg-OK{color:var(--acc)}.reg-WEAK{color:var(--dn)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Darvas <span>Box</span> Scanner · NSE</h1>
+  <div class="meta" id="meta">Loading…</div>
+</header>
+<section class="kpis" id="kpis"></section>
+<nav id="tabs"></nav>
+<main><div id="view"></div><p class="note" id="foot"></p></main>
+<script>
+const $=s=>document.querySelector(s);
+const tv=s=>`<a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s)}" target="_blank" rel="noopener">${s}</a>`;
+const pct=v=>v==null?'–':`<span class="${v>=0?'up':'dn'}">${v>0?'+':''}${v}%</span>`;
+const num=v=>v==null?'–':Number(v).toLocaleString('en-IN');
+let L={},T={open:[],closed:[]},H=[],tab='breakouts',sortKey=null,sortDir=-1;
+
+const scanCols=[
+ ['symbol','Stock',(r)=>tv(r.symbol)+(r.extended?'<span class="tag">extended</span>':'')],
+ ['price','Price',r=>num(r.price)],['change_pct','Day',r=>pct(r.change_pct)],
+ ['box_top','Box top',r=>num(r.box_top)],['box_bottom','Stop (box low)',r=>num(r.box_bottom)],
+ ['dist_to_top_pct','vs top',r=>pct(r.dist_to_top_pct)],['risk_pct','Risk',r=>r.risk_pct+'%'],
+ ['vol_ratio','Vol ×',r=>r.vol_ratio+'×'],['box_days','Box days',r=>r.box_days],
+ ['box_depth_pct','Box depth',r=>r.box_depth_pct+'%'],['rs_3m_pct','RS 3m',r=>pct(r.rs_3m_pct)],
+ ['turnover_cr','₹Cr/day',r=>r.turnover_cr],['score','Score',r=>r.score]];
+const openCols=[['symbol','Stock',r=>tv(r.symbol)],['entry_date','Entry date',r=>r.entry_date],['entry','Entry',r=>num(r.entry)],
+ ['last_price','Price',r=>num(r.last_price)],['ret_pct','Return',r=>pct(r.ret_pct)],['stop','Stop',r=>num(r.stop)],
+ ['initial_stop','Initial stop',r=>num(r.initial_stop)],['moves','Stop raises',r=>(r.stop_moves||[]).length],['vol_ratio','Entry vol ×',r=>r.vol_ratio+'×']];
+const closedCols=[['symbol','Stock',r=>tv(r.symbol)],['entry_date','Entry',r=>r.entry_date],['exit_date','Exit',r=>r.exit_date],
+ ['entry','Buy',r=>num(r.entry)],['exit','Sell',r=>num(r.exit)],['ret_pct','Return',r=>pct(r.ret_pct)],['days','Days',r=>r.days]];
+
+const tabs=[
+ ['breakouts','Breakouts',()=>L.breakouts,scanCols,'Price above the box top on ≥2× normal volume. Intraday rows are live and confirm only on the 4 pm run.'],
+ ['near','Near breakout',()=>L.near,scanCols,'Within 3% below the box top — the watchlist.'],
+ ['low_vol','Low-volume breaks',()=>L.low_vol,scanCols,'Cleared the box top without the volume — Darvas would wait.'],
+ ['in_box','In a box',()=>L.in_box,scanCols,'Leaders consolidating in a tight box near 52-week highs.'],
+ ['open','Paper trades',()=>T.open,openCols,'Opened on confirmed close breakouts. Stop starts at the box low and moves up to each new box low.'],
+ ['closed','Closed trades',()=>T.closed.slice().reverse(),closedCols,'Exited when a day closed below the stop.'],
+ ['history','History',null,null,'Confirmed breakouts per session.']];
+
+function table(rows,cols){
+  if(!rows||!rows.length)return '<div class="empty">Nothing here right now.</div>';
+  if(sortKey&&cols.some(c=>c[0]===sortKey))rows=rows.slice().sort((a,b)=>((a[sortKey]??-1e9)>(b[sortKey]??-1e9)?1:-1)*sortDir);
+  return `<div class="wrap"><table><thead><tr>${cols.map(c=>`<th data-k="${c[0]}">${c[1]}${sortKey===c[0]?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function history(){
+  if(!H.length)return '<div class="empty">History builds after the first end-of-day run.</div>';
+  return `<div class="wrap"><table><thead><tr><th>Date</th><th>Market</th><th>#</th><th style="text-align:left">Breakouts</th></tr></thead><tbody>${
+    H.slice().reverse().map(h=>`<tr><td>${h.date}</td><td class="reg-${h.regime}">${h.regime}</td><td>${h.breakouts.length}</td><td style="text-align:left;white-space:normal">${h.breakouts.map(b=>tv(b.symbol)).join(', ')||'–'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function render(){
+  $('#tabs').innerHTML=tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-t="${t[0]}">${t[1]}${t[2]&&t[2]()?` (${t[2]().length})`:''}</button>`).join('');
+  const t=tabs.find(x=>x[0]===tab);
+  $('#view').innerHTML=t[0]==='history'?history():table(t[2](),t[3]);
+  $('#foot').textContent=t[4]+' Paper signals for study only — not investment advice.';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;sortKey=null;render();}
+  const h=e.target.closest('th[data-k]');if(h){const k=h.dataset.k;sortDir=sortKey===k?-sortDir:-1;sortKey=k;render();}
+});
+async function get(f,d){try{const r=await fetch(`data/${f}?t=${Date.now()}`);return r.ok?await r.json():d}catch{return d}}
+(async()=>{
+  [L,T,H]=await Promise.all([get('latest.json',{}),get('trades.json',{open:[],closed:[]}),get('history.json',[])]);
+  if(!L.generated_ist){$('#meta').textContent='No scan yet — run the workflow once from the Actions tab.';L={breakouts:[],near:[],low_vol:[],in_box:[]};render();return;}
+  const g=L.regime||{},s=L.stats||{},c=L.counts||{};
+  $('#meta').innerHTML=`Updated ${L.generated_ist} IST · ${L.mode} · ${num(L.scanned)} stocks scanned${L.note?' · '+L.note:''}`;
+  $('#kpis').innerHTML=[
+    [`<span class="reg-${g.state}">${g.state||'–'}</span>`,`Nifty ${num(g.nifty)} · 50DMA ${num(g.dma50)}`],
+    [c.breakout??0,'Breakouts'],[c.near??0,'Near breakout'],[c.in_box??0,'In a box'],
+    [s.open??0,'Open paper trades'],[s.win_rate_pct!=null?s.win_rate_pct+'%':'–',`Win rate (${s.closed||0} closed)`],
+    [s.avg_ret_pct!=null?pct(s.avg_ret_pct):'–','Avg closed return']
+  ].map(k=>`<div class="kpi"><b>${k[0]}</b><small>${k[1]}</small></div>`).join('');
+  render();
+})();
+</script>
+</body>
+</html>
