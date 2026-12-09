@@ -1,5 +1,5 @@
 {
- "generated_ist": "2026-12-09 22:05",
+ "generated_ist": "2026-12-09 22:28",
  "session_date": "2026-12-09",
  "mode": "End of day (confirmed)",
  "market_open_today": true,
@@ -38,7 +38,15 @@
    "turnover_cr": 141.2,
    "hi52": 1277.8,
    "rs_3m_pct": 14.7,
-   "score": 26.7
+   "score": 26.7,
+   "trigger": 1280.36,
+   "target": 1428.45,
+   "rr": 0.97,
+   "vol_avg50": 1265664,
+   "vol_today": 3630947,
+   "vol_projected": 3630947,
+   "vol_needed": 2531329,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "NAUKRI",
@@ -58,7 +66,15 @@
    "turnover_cr": 166.9,
    "hi52": 1391.0,
    "rs_3m_pct": -10.1,
-   "score": 24.0
+   "score": 24.0,
+   "trigger": 1325.35,
+   "target": 1507.0,
+   "rr": 0.97,
+   "vol_avg50": 1385045,
+   "vol_today": 4040973,
+   "vol_projected": 4040973,
+   "vol_needed": 2770090,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LALPATHLAB",
@@ -78,7 +94,15 @@
    "turnover_cr": 63.5,
    "hi52": 2079.0,
    "rs_3m_pct": 0.3,
-   "score": 23.5
+   "score": 23.5,
+   "trigger": 2083.16,
+   "target": 2360.2,
+   "rr": 0.97,
+   "vol_avg50": 322974,
+   "vol_today": 521030,
+   "vol_projected": 521030,
+   "vol_needed": 645949,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PNB",
@@ -98,7 +122,15 @@
    "turnover_cr": 381.9,
    "hi52": 156.49,
    "rs_3m_pct": 22.6,
-   "score": 22.5
+   "score": 22.5,
+   "trigger": 156.8,
+   "target": 175.22,
+   "rr": 0.97,
+   "vol_avg50": 28230716,
+   "vol_today": 35062959,
+   "vol_projected": 35062959,
+   "vol_needed": 56461432,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ZYDUSLIFE",
@@ -118,7 +150,15 @@
    "turnover_cr": 184.7,
    "hi52": 1266.6,
    "rs_3m_pct": 1.2,
-   "score": 22.1
+   "score": 22.1,
+   "trigger": 1269.13,
+   "target": 1447.2,
+   "rr": 0.97,
+   "vol_avg50": 1562692,
+   "vol_today": 2208863,
+   "vol_projected": 2208863,
+   "vol_needed": 3125385,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "NPST",
@@ -138,7 +178,15 @@
    "turnover_cr": 6.4,
    "hi52": 1934.0,
    "rs_3m_pct": -2.0,
-   "score": 21.7
+   "score": 21.7,
+   "trigger": 1858.71,
+   "target": 2114.7,
+   "rr": 0.97,
+   "vol_avg50": 36568,
+   "vol_today": 138542,
+   "vol_projected": 138542,
+   "vol_needed": 73136,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PVRINOX",
@@ -158,7 +206,15 @@
    "turnover_cr": 129.0,
    "hi52": 1747.0,
    "rs_3m_pct": 29.8,
-   "score": 21.3
+   "score": 21.3,
+   "trigger": 1750.49,
+   "target": 1993.6,
+   "rr": 0.97,
+   "vol_avg50": 861268,
+   "vol_today": 475005,
+   "vol_projected": 475005,
+   "vol_needed": 1722536,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ORIENTHOT",
@@ -178,7 +234,15 @@
    "turnover_cr": 10.9,
    "hi52": 185.03,
    "rs_3m_pct": 22.9,
-   "score": 20.0
+   "score": 20.0,
+   "trigger": 185.4,
+   "target": 211.56,
+   "rr": 0.97,
+   "vol_avg50": 692464,
+   "vol_today": 560322,
+   "vol_projected": 560322,
+   "vol_needed": 1384929,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MOTHERSON",
@@ -198,7 +262,15 @@
    "turnover_cr": 260.2,
    "hi52": 173.27,
    "rs_3m_pct": -3.0,
-   "score": 19.4
+   "score": 19.4,
+   "trigger": 173.28,
+   "target": 198.59,
+   "rr": 0.97,
+   "vol_avg50": 16017957,
+   "vol_today": 21679590,
+   "vol_projected": 21679590,
+   "vol_needed": 32035914,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "INDHOTEL",
@@ -218,7 +290,15 @@
    "turnover_cr": 406.2,
    "hi52": 925.75,
    "rs_3m_pct": 19.3,
-   "score": 18.9
+   "score": 18.9,
+   "trigger": 927.6,
+   "target": 1061.4,
+   "rr": 0.97,
+   "vol_avg50": 4999278,
+   "vol_today": 4317145,
+   "vol_projected": 4317145,
+   "vol_needed": 9998556,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TORNTPHARM",
@@ -238,7 +318,15 @@
    "turnover_cr": 181.4,
    "hi52": 5250.0,
    "rs_3m_pct": -5.1,
-   "score": 18.0
+   "score": 18.0,
+   "trigger": 5186.95,
+   "target": 5886.4,
+   "rr": 0.97,
+   "vol_avg50": 377895,
+   "vol_today": 315433,
+   "vol_projected": 315433,
+   "vol_needed": 755790,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "UNIMECH",
@@ -258,7 +346,15 @@
    "turnover_cr": 36.7,
    "hi52": 2025.6,
    "rs_3m_pct": 21.5,
-   "score": 16.5
+   "score": 16.5,
+   "trigger": 1994.58,
+   "target": 2280.1,
+   "rr": 0.97,
+   "vol_avg50": 208290,
+   "vol_today": 157564,
+   "vol_projected": 157564,
+   "vol_needed": 416581,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ENGINERSIN",
@@ -278,7 +374,15 @@
    "turnover_cr": 144.1,
    "hi52": 323.65,
    "rs_3m_pct": 5.2,
-   "score": 16.2
+   "score": 16.2,
+   "trigger": 324.3,
+   "target": 367.5,
+   "rr": 0.97,
+   "vol_avg50": 4862928,
+   "vol_today": 7544461,
+   "vol_projected": 7544461,
+   "vol_needed": 9725856,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "HIKAL",
@@ -298,7 +402,15 @@
    "turnover_cr": 9.7,
    "hi52": 259.95,
    "rs_3m_pct": -2.8,
-   "score": 16.0
+   "score": 16.0,
+   "trigger": 235.47,
+   "target": 268.39,
+   "rr": 0.97,
+   "vol_avg50": 447646,
+   "vol_today": 1040980,
+   "vol_projected": 1040980,
+   "vol_needed": 895292,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GLAND",
@@ -318,7 +430,15 @@
    "turnover_cr": 121.7,
    "hi52": 3533.9,
    "rs_3m_pct": 10.4,
-   "score": 13.2
+   "score": 13.2,
+   "trigger": 3540.97,
+   "target": 4056.8,
+   "rr": 0.97,
+   "vol_avg50": 387251,
+   "vol_today": 194808,
+   "vol_projected": 194808,
+   "vol_needed": 774503,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BLSE",
@@ -338,7 +458,15 @@
    "turnover_cr": 7.5,
    "hi52": 169.9,
    "rs_3m_pct": -8.5,
-   "score": 12.9
+   "score": 12.9,
+   "trigger": 161.12,
+   "target": 184.8,
+   "rr": 0.97,
+   "vol_avg50": 497356,
+   "vol_today": 706329,
+   "vol_projected": 706329,
+   "vol_needed": 994713,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "INDIGO",
@@ -358,7 +486,15 @@
    "turnover_cr": 421.2,
    "hi52": 5765.0,
    "rs_3m_pct": 5.0,
-   "score": 12.5
+   "score": 12.5,
+   "trigger": 5776.53,
+   "target": 6554.0,
+   "rr": 0.97,
+   "vol_avg50": 807896,
+   "vol_today": 553955,
+   "vol_projected": 553955,
+   "vol_needed": 1615793,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "CHOICEIN",
@@ -378,7 +514,15 @@
    "turnover_cr": 41.7,
    "hi52": 860.5,
    "rs_3m_pct": -8.1,
-   "score": 11.7
+   "score": 11.7,
+   "trigger": 786.57,
+   "target": 898.3,
+   "rr": 0.97,
+   "vol_avg50": 561875,
+   "vol_today": 337183,
+   "vol_projected": 337183,
+   "vol_needed": 1123751,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "JSWSTEEL",
@@ -398,7 +542,15 @@
    "turnover_cr": 267.8,
    "hi52": 1370.0,
    "rs_3m_pct": -6.1,
-   "score": 11.4
+   "score": 11.4,
+   "trigger": 1372.74,
+   "target": 1571.1,
+   "rr": 0.97,
+   "vol_avg50": 2083794,
+   "vol_today": 2313612,
+   "vol_projected": 2313612,
+   "vol_needed": 4167588,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KALYANKJIL",
@@ -418,7 +570,15 @@
    "turnover_cr": 706.6,
    "hi52": 729.35,
    "rs_3m_pct": 9.8,
-   "score": 11.2
+   "score": 11.2,
+   "trigger": 723.84,
+   "target": 827.8,
+   "rr": 0.97,
+   "vol_avg50": 11147156,
+   "vol_today": 8437531,
+   "vol_projected": 8437531,
+   "vol_needed": 22294313,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MAXESTATES",
@@ -438,7 +598,15 @@
    "turnover_cr": 7.1,
    "hi52": 652.8,
    "rs_3m_pct": 3.4,
-   "score": 11.0
+   "score": 11.0,
+   "trigger": 626.25,
+   "target": 716.3,
+   "rr": 0.97,
+   "vol_avg50": 122472,
+   "vol_today": 141665,
+   "vol_projected": 141665,
+   "vol_needed": 244945,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "EICHERMOT",
@@ -458,7 +626,15 @@
    "turnover_cr": 403.7,
    "hi52": 8360.0,
    "rs_3m_pct": -0.8,
-   "score": 10.2
+   "score": 10.2,
+   "trigger": 8376.72,
+   "target": 9595.5,
+   "rr": 0.97,
+   "vol_avg50": 531544,
+   "vol_today": 422775,
+   "vol_projected": 422775,
+   "vol_needed": 1063089,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MEDANTA",
@@ -478,7 +654,15 @@
    "turnover_cr": 40.0,
    "hi52": 1544.0,
    "rs_3m_pct": -5.9,
-   "score": 7.5
+   "score": 7.5,
+   "trigger": 1546.49,
+   "target": 1760.2,
+   "rr": 0.97,
+   "vol_avg50": 288273,
+   "vol_today": 202672,
+   "vol_projected": 202672,
+   "vol_needed": 576546,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ARTEMISMED",
@@ -498,7 +682,15 @@
    "turnover_cr": 22.2,
    "hi52": 378.8,
    "rs_3m_pct": -6.4,
-   "score": 5.4
+   "score": 5.4,
+   "trigger": 351.1,
+   "target": 396.3,
+   "rr": 0.97,
+   "vol_avg50": 642144,
+   "vol_today": 71728,
+   "vol_projected": 71728,
+   "vol_needed": 1284289,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SOLARINDS",
@@ -518,7 +710,15 @@
    "turnover_cr": 274.8,
    "hi52": 22700.0,
    "rs_3m_pct": -14.4,
-   "score": 3.7
+   "score": 3.7,
+   "trigger": 20781.48,
+   "target": 23769.0,
+   "rr": 0.97,
+   "vol_avg50": 141587,
+   "vol_today": 111511,
+   "vol_projected": 111511,
+   "vol_needed": 283175,
+   "box_end": "2026-12-08"
   }
  ],
  "in_box": [
@@ -540,7 +740,15 @@
    "turnover_cr": 37.8,
    "hi52": 1075.0,
    "rs_3m_pct": 17.5,
-   "score": 26.5
+   "score": 26.5,
+   "trigger": 1077.15,
+   "target": 1143.8,
+   "rr": 0.94,
+   "vol_avg50": 402317,
+   "vol_today": 304599,
+   "vol_projected": 304599,
+   "vol_needed": 804634,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "UNITEDPOLY",
@@ -560,7 +768,15 @@
    "turnover_cr": 3.5,
    "hi52": 59.65,
    "rs_3m_pct": 28.1,
-   "score": 24.0
+   "score": 24.0,
+   "trigger": 59.77,
+   "target": 67.67,
+   "rr": 0.97,
+   "vol_avg50": 672759,
+   "vol_today": 1175945,
+   "vol_projected": 1175945,
+   "vol_needed": 1345518,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KRISHANA",
@@ -580,7 +796,15 @@
    "turnover_cr": 23.0,
    "hi52": 256.61,
    "rs_3m_pct": 26.0,
-   "score": 21.9
+   "score": 21.9,
+   "trigger": 257.12,
+   "target": 290.59,
+   "rr": 0.97,
+   "vol_avg50": 1036258,
+   "vol_today": 693143,
+   "vol_projected": 693143,
+   "vol_needed": 2072516,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "AAREYDRUGS",
@@ -600,7 +824,15 @@
    "turnover_cr": 2.3,
    "hi52": 116.9,
    "rs_3m_pct": 8.0,
-   "score": 21.8
+   "score": 21.8,
+   "trigger": 117.13,
+   "target": 133.67,
+   "rr": 0.97,
+   "vol_avg50": 216828,
+   "vol_today": 348356,
+   "vol_projected": 348356,
+   "vol_needed": 433656,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PROTEAN",
@@ -620,7 +852,15 @@
    "turnover_cr": 38.7,
    "hi52": 807.9,
    "rs_3m_pct": 27.2,
-   "score": 21.1
+   "score": 21.1,
+   "trigger": 740.43,
+   "target": 825.9,
+   "rr": 0.97,
+   "vol_avg50": 577726,
+   "vol_today": 126973,
+   "vol_projected": 126973,
+   "vol_needed": 1155452,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "CASTROLIND",
@@ -640,7 +880,15 @@
    "turnover_cr": 58.6,
    "hi52": 203.4,
    "rs_3m_pct": -7.9,
-   "score": 20.5
+   "score": 20.5,
+   "trigger": 203.81,
+   "target": 222.8,
+   "rr": 0.96,
+   "vol_avg50": 3015280,
+   "vol_today": 1051713,
+   "vol_projected": 1051713,
+   "vol_needed": 6030561,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "CEIGALL",
@@ -660,7 +908,15 @@
    "turnover_cr": 10.1,
    "hi52": 405.9,
    "rs_3m_pct": -0.7,
-   "score": 20.3
+   "score": 20.3,
+   "trigger": 406.71,
+   "target": 457.65,
+   "rr": 0.97,
+   "vol_avg50": 263970,
+   "vol_today": 168376,
+   "vol_projected": 168376,
+   "vol_needed": 527941,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LGEINDIA",
@@ -680,7 +936,15 @@
    "turnover_cr": 171.7,
    "hi52": 1836.0,
    "rs_3m_pct": -1.1,
-   "score": 18.6
+   "score": 18.6,
+   "trigger": 1839.67,
+   "target": 2084.0,
+   "rr": 0.97,
+   "vol_avg50": 981505,
+   "vol_today": 497929,
+   "vol_projected": 497929,
+   "vol_needed": 1963010,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "THELEELA",
@@ -700,7 +964,15 @@
    "turnover_cr": 40.5,
    "hi52": 744.2,
    "rs_3m_pct": 19.1,
-   "score": 17.6
+   "score": 17.6,
+   "trigger": 745.69,
+   "target": 848.9,
+   "rr": 0.97,
+   "vol_avg50": 639563,
+   "vol_today": 431681,
+   "vol_projected": 431681,
+   "vol_needed": 1279126,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SMSPHARMA",
@@ -720,7 +992,15 @@
    "turnover_cr": 23.6,
    "hi52": 535.0,
    "rs_3m_pct": 19.2,
-   "score": 17.2
+   "score": 17.2,
+   "trigger": 536.07,
+   "target": 608.25,
+   "rr": 0.97,
+   "vol_avg50": 484384,
+   "vol_today": 130027,
+   "vol_projected": 130027,
+   "vol_needed": 968769,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ASTRAMICRO",
@@ -740,7 +1020,15 @@
    "turnover_cr": 57.6,
    "hi52": 1960.0,
    "rs_3m_pct": -5.8,
-   "score": 16.8
+   "score": 16.8,
+   "trigger": 1838.67,
+   "target": 2082.8,
+   "rr": 0.97,
+   "vol_avg50": 346278,
+   "vol_today": 1048580,
+   "vol_projected": 1048580,
+   "vol_needed": 692556,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ISGEC",
@@ -760,7 +1048,15 @@
    "turnover_cr": 5.9,
    "hi52": 1113.9,
    "rs_3m_pct": 16.8,
-   "score": 16.7
+   "score": 16.7,
+   "trigger": 1046.09,
+   "target": 1190.85,
+   "rr": 0.97,
+   "vol_avg50": 63150,
+   "vol_today": 26781,
+   "vol_projected": 26781,
+   "vol_needed": 126301,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "WHEELS",
@@ -780,7 +1076,15 @@
    "turnover_cr": 27.5,
    "hi52": 2549.0,
    "rs_3m_pct": 24.4,
-   "score": 16.4
+   "score": 16.4,
+   "trigger": 2377.75,
+   "target": 2706.1,
+   "rr": 0.97,
+   "vol_avg50": 121097,
+   "vol_today": 46966,
+   "vol_projected": 46966,
+   "vol_needed": 242195,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SOUTHBANK",
@@ -800,7 +1104,15 @@
    "turnover_cr": 105.7,
    "hi52": 62.57,
    "rs_3m_pct": 13.5,
-   "score": 16.1
+   "score": 16.1,
+   "trigger": 62.7,
+   "target": 71.74,
+   "rr": 0.97,
+   "vol_avg50": 19504849,
+   "vol_today": 15994078,
+   "vol_projected": 15994078,
+   "vol_needed": 39009699,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BOROLTD",
@@ -820,7 +1132,15 @@
    "turnover_cr": 27.3,
    "hi52": 346.95,
    "rs_3m_pct": 16.5,
-   "score": 15.8
+   "score": 15.8,
+   "trigger": 347.64,
+   "target": 392.2,
+   "rr": 0.97,
+   "vol_avg50": 911993,
+   "vol_today": 132727,
+   "vol_projected": 132727,
+   "vol_needed": 1823986,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SUPRAJIT",
@@ -840,7 +1160,15 @@
    "turnover_cr": 3.9,
    "hi52": 559.25,
    "rs_3m_pct": -11.7,
-   "score": 15.8
+   "score": 15.8,
+   "trigger": 506.01,
+   "target": 574.85,
+   "rr": 0.97,
+   "vol_avg50": 84126,
+   "vol_today": 83373,
+   "vol_projected": 83373,
+   "vol_needed": 168252,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "EMCURE",
@@ -860,7 +1188,15 @@
    "turnover_cr": 82.9,
    "hi52": 2403.8,
    "rs_3m_pct": 5.4,
-   "score": 15.7
+   "score": 15.7,
+   "trigger": 2408.61,
+   "target": 2664.6,
+   "rr": 0.96,
+   "vol_avg50": 380455,
+   "vol_today": 234024,
+   "vol_projected": 234024,
+   "vol_needed": 760910,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "AJANTPHARM",
@@ -880,7 +1216,15 @@
    "turnover_cr": 43.5,
    "hi52": 3796.0,
    "rs_3m_pct": -14.4,
-   "score": 15.4
+   "score": 15.4,
+   "trigger": 3766.42,
+   "target": 4317.9,
+   "rr": 0.97,
+   "vol_avg50": 128027,
+   "vol_today": 193169,
+   "vol_projected": 193169,
+   "vol_needed": 256055,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PNBHOUSING",
@@ -900,7 +1244,15 @@
    "turnover_cr": 90.3,
    "hi52": 1226.3,
    "rs_3m_pct": -10.9,
-   "score": 14.7
+   "score": 14.7,
+   "trigger": 1228.75,
+   "target": 1399.9,
+   "rr": 0.97,
+   "vol_avg50": 797332,
+   "vol_today": 574190,
+   "vol_projected": 574190,
+   "vol_needed": 1594665,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ARVIND",
@@ -920,7 +1272,15 @@
    "turnover_cr": 31.1,
    "hi52": 607.15,
    "rs_3m_pct": -12.9,
-   "score": 14.4
+   "score": 14.4,
+   "trigger": 553.2,
+   "target": 633.0,
+   "rr": 0.97,
+   "vol_avg50": 605088,
+   "vol_today": 1066304,
+   "vol_projected": 1066304,
+   "vol_needed": 1210177,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "CDSL",
@@ -940,7 +1300,15 @@
    "turnover_cr": 200.0,
    "hi52": 1537.4,
    "rs_3m_pct": -5.9,
-   "score": 14.4
+   "score": 14.4,
+   "trigger": 1514.02,
+   "target": 1716.6,
+   "rr": 0.97,
+   "vol_avg50": 1467158,
+   "vol_today": 3340199,
+   "vol_projected": 3340199,
+   "vol_needed": 2934316,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "APOLLO",
@@ -960,7 +1328,15 @@
    "turnover_cr": 445.2,
    "hi52": 478.0,
    "rs_3m_pct": 7.6,
-   "score": 14.3
+   "score": 14.3,
+   "trigger": 478.96,
+   "target": 542.8,
+   "rr": 0.97,
+   "vol_avg50": 10412582,
+   "vol_today": 11842833,
+   "vol_projected": 11842833,
+   "vol_needed": 20825164,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BHARTIARTL",
@@ -980,7 +1356,15 @@
    "turnover_cr": 1590.8,
    "hi52": 2172.9,
    "rs_3m_pct": 1.7,
-   "score": 14.3
+   "score": 14.3,
+   "trigger": 2177.25,
+   "target": 2488.1,
+   "rr": 0.97,
+   "vol_avg50": 8067548,
+   "vol_today": 8461043,
+   "vol_projected": 8461043,
+   "vol_needed": 16135097,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GPPL",
@@ -1000,7 +1384,15 @@
    "turnover_cr": 20.8,
    "hi52": 200.09,
    "rs_3m_pct": -1.7,
-   "score": 14.3
+   "score": 14.3,
+   "trigger": 182.25,
+   "target": 206.24,
+   "rr": 0.97,
+   "vol_avg50": 1230316,
+   "vol_today": 1724000,
+   "vol_projected": 1724000,
+   "vol_needed": 2460632,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "NAZARA",
@@ -1020,7 +1412,15 @@
    "turnover_cr": 56.5,
    "hi52": 435.25,
    "rs_3m_pct": -5.1,
-   "score": 14.3
+   "score": 14.3,
+   "trigger": 436.12,
+   "target": 499.35,
+   "rr": 0.97,
+   "vol_avg50": 1421986,
+   "vol_today": 1331499,
+   "vol_projected": 1331499,
+   "vol_needed": 2843973,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ROTO",
@@ -1040,7 +1440,15 @@
    "turnover_cr": 7.3,
    "hi52": 80.77,
    "rs_3m_pct": 5.4,
-   "score": 14.0
+   "score": 14.0,
+   "trigger": 77.02,
+   "target": 85.99,
+   "rr": 0.97,
+   "vol_avg50": 1013928,
+   "vol_today": 847613,
+   "vol_projected": 847613,
+   "vol_needed": 2027857,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KMEW",
@@ -1060,7 +1468,15 @@
    "turnover_cr": 46.3,
    "hi52": 773.4,
    "rs_3m_pct": 10.6,
-   "score": 13.9
+   "score": 13.9,
+   "trigger": 774.95,
+   "target": 866.9,
+   "rr": 0.97,
+   "vol_avg50": 698685,
+   "vol_today": 262027,
+   "vol_projected": 262027,
+   "vol_needed": 1397370,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LOTUSDEV",
@@ -1080,7 +1496,15 @@
    "turnover_cr": 36.3,
    "hi52": 252.4,
    "rs_3m_pct": 7.0,
-   "score": 13.8
+   "score": 13.8,
+   "trigger": 248.5,
+   "target": 283.3,
+   "rr": 0.97,
+   "vol_avg50": 1536746,
+   "vol_today": 1531205,
+   "vol_projected": 1531205,
+   "vol_needed": 3073493,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TIPSMUSIC",
@@ -1100,7 +1524,15 @@
    "turnover_cr": 43.7,
    "hi52": 834.5,
    "rs_3m_pct": 12.3,
-   "score": 13.8
+   "score": 13.8,
+   "trigger": 836.17,
+   "target": 956.8,
+   "rr": 0.97,
+   "vol_avg50": 583593,
+   "vol_today": 175727,
+   "vol_projected": 175727,
+   "vol_needed": 1167187,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ADANIPORTS",
@@ -1120,7 +1552,15 @@
    "turnover_cr": 543.2,
    "hi52": 1979.0,
    "rs_3m_pct": 3.2,
-   "score": 13.7
+   "score": 13.7,
+   "trigger": 1982.96,
+   "target": 2270.1,
+   "rr": 0.97,
+   "vol_avg50": 2961207,
+   "vol_today": 1491346,
+   "vol_projected": 1491346,
+   "vol_needed": 5922415,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MPHASIS",
@@ -1140,7 +1580,15 @@
    "turnover_cr": 176.9,
    "hi52": 2975.0,
    "rs_3m_pct": -4.4,
-   "score": 13.7
+   "score": 13.7,
+   "trigger": 2716.42,
+   "target": 3115.4,
+   "rr": 0.97,
+   "vol_avg50": 723810,
+   "vol_today": 963306,
+   "vol_projected": 963306,
+   "vol_needed": 1447620,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "DLF",
@@ -1160,7 +1608,15 @@
    "turnover_cr": 220.4,
    "hi52": 816.0,
    "rs_3m_pct": 6.9,
-   "score": 13.6
+   "score": 13.6,
+   "trigger": 817.63,
+   "target": 933.45,
+   "rr": 0.97,
+   "vol_avg50": 3069153,
+   "vol_today": 3074475,
+   "vol_projected": 3074475,
+   "vol_needed": 6138307,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LUMAXTECH",
@@ -1180,7 +1636,15 @@
    "turnover_cr": 38.3,
    "hi52": 2537.8,
    "rs_3m_pct": 10.0,
-   "score": 13.6
+   "score": 13.6,
+   "trigger": 2542.88,
+   "target": 2900.6,
+   "rr": 0.97,
+   "vol_avg50": 181191,
+   "vol_today": 156641,
+   "vol_projected": 156641,
+   "vol_needed": 362382,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BANCOINDIA",
@@ -1200,7 +1664,15 @@
    "turnover_cr": 14.9,
    "hi52": 734.7,
    "rs_3m_pct": 3.7,
-   "score": 13.4
+   "score": 13.4,
+   "trigger": 733.01,
+   "target": 819.8,
+   "rr": 0.97,
+   "vol_avg50": 223980,
+   "vol_today": 167751,
+   "vol_projected": 167751,
+   "vol_needed": 447960,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GRANULES",
@@ -1220,7 +1692,15 @@
    "turnover_cr": 101.7,
    "hi52": 923.65,
    "rs_3m_pct": -9.6,
-   "score": 13.2
+   "score": 13.2,
+   "trigger": 892.18,
+   "target": 1019.3,
+   "rr": 0.97,
+   "vol_avg50": 1239388,
+   "vol_today": 717323,
+   "vol_projected": 717323,
+   "vol_needed": 2478777,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GRASIM",
@@ -1240,7 +1720,15 @@
    "turnover_cr": 197.9,
    "hi52": 3411.1,
    "rs_3m_pct": -14.1,
-   "score": 13.1
+   "score": 13.1,
+   "trigger": 3331.05,
+   "target": 3820.6,
+   "rr": 0.97,
+   "vol_avg50": 643237,
+   "vol_today": 593313,
+   "vol_projected": 593313,
+   "vol_needed": 1286475,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "DYNAMATECH",
@@ -1260,7 +1748,15 @@
    "turnover_cr": 27.2,
    "hi52": 14939.0,
    "rs_3m_pct": 12.8,
-   "score": 12.9
+   "score": 12.9,
+   "trigger": 14968.88,
+   "target": 17128.0,
+   "rr": 0.97,
+   "vol_avg50": 20373,
+   "vol_today": 14531,
+   "vol_projected": 14531,
+   "vol_needed": 40747,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MBAPL",
@@ -1280,7 +1776,15 @@
    "turnover_cr": 17.3,
    "hi52": 209.0,
    "rs_3m_pct": 7.7,
-   "score": 12.5
+   "score": 12.5,
+   "trigger": 209.42,
+   "target": 237.95,
+   "rr": 0.97,
+   "vol_avg50": 953168,
+   "vol_today": 383440,
+   "vol_projected": 383440,
+   "vol_needed": 1906337,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ROLEXRINGS",
@@ -1300,7 +1804,15 @@
    "turnover_cr": 49.5,
    "hi52": 220.0,
    "rs_3m_pct": 7.1,
-   "score": 12.2
+   "score": 12.2,
+   "trigger": 212.24,
+   "target": 241.59,
+   "rr": 0.97,
+   "vol_avg50": 2600704,
+   "vol_today": 2819125,
+   "vol_projected": 2819125,
+   "vol_needed": 5201408,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "VARROC",
@@ -1320,7 +1832,15 @@
    "turnover_cr": 15.8,
    "hi52": 912.2,
    "rs_3m_pct": -8.0,
-   "score": 12.1
+   "score": 12.1,
+   "trigger": 874.19,
+   "target": 1001.2,
+   "rr": 0.97,
+   "vol_avg50": 194777,
+   "vol_today": 122378,
+   "vol_projected": 122378,
+   "vol_needed": 389554,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "JASH",
@@ -1340,7 +1860,15 @@
    "turnover_cr": 11.1,
    "hi52": 619.4,
    "rs_3m_pct": 2.3,
-   "score": 11.9
+   "score": 11.9,
+   "trigger": 568.13,
+   "target": 634.9,
+   "rr": 0.97,
+   "vol_avg50": 200767,
+   "vol_today": 71486,
+   "vol_projected": 71486,
+   "vol_needed": 401535,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KAJARIACER",
@@ -1360,7 +1888,15 @@
    "turnover_cr": 54.2,
    "hi52": 1275.0,
    "rs_3m_pct": -14.5,
-   "score": 11.9
+   "score": 11.9,
+   "trigger": 1268.43,
+   "target": 1443.9,
+   "rr": 0.97,
+   "vol_avg50": 453092,
+   "vol_today": 161844,
+   "vol_projected": 161844,
+   "vol_needed": 906185,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "CNL",
@@ -1380,7 +1916,15 @@
    "turnover_cr": 3.7,
    "hi52": 1550.2,
    "rs_3m_pct": 1.9,
-   "score": 11.5
+   "score": 11.5,
+   "trigger": 1492.78,
+   "target": 1706.4,
+   "rr": 0.97,
+   "vol_avg50": 29308,
+   "vol_today": 43349,
+   "vol_projected": 43349,
+   "vol_needed": 58616,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TVSMOTOR",
@@ -1400,7 +1944,15 @@
    "turnover_cr": 341.6,
    "hi52": 4636.1,
    "rs_3m_pct": -2.1,
-   "score": 11.5
+   "score": 11.5,
+   "trigger": 4645.37,
+   "target": 5285.1,
+   "rr": 0.97,
+   "vol_avg50": 799129,
+   "vol_today": 755028,
+   "vol_projected": 755028,
+   "vol_needed": 1598258,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BAJFINANCE",
@@ -1420,7 +1972,15 @@
    "turnover_cr": 923.6,
    "hi52": 1176.4,
    "rs_3m_pct": -5.8,
-   "score": 11.4
+   "score": 11.4,
+   "trigger": 1150.3,
+   "target": 1276.0,
+   "rr": 0.96,
+   "vol_avg50": 9037572,
+   "vol_today": 6876277,
+   "vol_projected": 6876277,
+   "vol_needed": 18075144,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "UNIONBANK",
@@ -1440,7 +2000,15 @@
    "turnover_cr": 297.3,
    "hi52": 219.72,
    "rs_3m_pct": 4.1,
-   "score": 11.2
+   "score": 11.2,
+   "trigger": 220.16,
+   "target": 252.64,
+   "rr": 0.97,
+   "vol_avg50": 15496851,
+   "vol_today": 17612566,
+   "vol_projected": 17612566,
+   "vol_needed": 30993703,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "JSWINFRA",
@@ -1460,7 +2028,15 @@
    "turnover_cr": 79.2,
    "hi52": 375.5,
    "rs_3m_pct": -4.0,
-   "score": 11.1
+   "score": 11.1,
+   "trigger": 368.74,
+   "target": 421.0,
+   "rr": 0.97,
+   "vol_avg50": 2309931,
+   "vol_today": 3263004,
+   "vol_projected": 3263004,
+   "vol_needed": 4619862,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ABCAPITAL",
@@ -1480,7 +2056,15 @@
    "turnover_cr": 133.1,
    "hi52": 430.7,
    "rs_3m_pct": -6.4,
-   "score": 10.9
+   "score": 10.9,
+   "trigger": 428.3,
+   "target": 477.0,
+   "rr": 0.97,
+   "vol_avg50": 3402640,
+   "vol_today": 2514189,
+   "vol_projected": 2514189,
+   "vol_needed": 6805281,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "POONAWALLA",
@@ -1500,7 +2084,15 @@
    "turnover_cr": 132.5,
    "hi52": 532.3,
    "rs_3m_pct": -2.5,
-   "score": 10.8
+   "score": 10.8,
+   "trigger": 533.36,
+   "target": 604.4,
+   "rr": 0.97,
+   "vol_avg50": 2856965,
+   "vol_today": 2727152,
+   "vol_projected": 2727152,
+   "vol_needed": 5713930,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SMARTWORKS",
@@ -1520,7 +2112,15 @@
    "turnover_cr": 7.9,
    "hi52": 567.9,
    "rs_3m_pct": -16.8,
-   "score": 10.8
+   "score": 10.8,
+   "trigger": 532.26,
+   "target": 600.4,
+   "rr": 0.97,
+   "vol_avg50": 160813,
+   "vol_today": 316519,
+   "vol_projected": 316519,
+   "vol_needed": 321626,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "FEDERALBNK",
@@ -1540,7 +2140,15 @@
    "turnover_cr": 284.9,
    "hi52": 378.05,
    "rs_3m_pct": -5.6,
-   "score": 10.6
+   "score": 10.6,
+   "trigger": 378.81,
+   "target": 434.75,
+   "rr": 0.97,
+   "vol_avg50": 8241778,
+   "vol_today": 6409076,
+   "vol_projected": 6409076,
+   "vol_needed": 16483556,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "INDIANB",
@@ -1560,7 +2168,15 @@
    "turnover_cr": 143.8,
    "hi52": 1000.9,
    "rs_3m_pct": -3.1,
-   "score": 10.6
+   "score": 10.6,
+   "trigger": 966.38,
+   "target": 1098.9,
+   "rr": 0.97,
+   "vol_avg50": 1624677,
+   "vol_today": 1274437,
+   "vol_projected": 1274437,
+   "vol_needed": 3249355,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MINDACORP",
@@ -1580,7 +2196,15 @@
    "turnover_cr": 20.4,
    "hi52": 769.0,
    "rs_3m_pct": -7.7,
-   "score": 10.6
+   "score": 10.6,
+   "trigger": 764.38,
+   "target": 848.65,
+   "rr": 0.97,
+   "vol_avg50": 299046,
+   "vol_today": 235834,
+   "vol_projected": 235834,
+   "vol_needed": 598092,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "VRLLOG",
@@ -1600,7 +2224,15 @@
    "turnover_cr": 34.2,
    "hi52": 350.3,
    "rs_3m_pct": -0.6,
-   "score": 10.6
+   "score": 10.6,
+   "trigger": 351.0,
+   "target": 392.6,
+   "rr": 0.97,
+   "vol_avg50": 1082873,
+   "vol_today": 397637,
+   "vol_projected": 397637,
+   "vol_needed": 2165746,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "HINDOILEXP",
@@ -1620,7 +2252,15 @@
    "turnover_cr": 28.6,
    "hi52": 238.89,
    "rs_3m_pct": 12.3,
-   "score": 10.4
+   "score": 10.4,
+   "trigger": 239.37,
+   "target": 274.18,
+   "rr": 0.97,
+   "vol_avg50": 1392940,
+   "vol_today": 497709,
+   "vol_projected": 497709,
+   "vol_needed": 2785880,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "HLEGLAS",
@@ -1640,7 +2280,15 @@
    "turnover_cr": 5.8,
    "hi52": 485.0,
    "rs_3m_pct": 10.6,
-   "score": 10.3
+   "score": 10.3,
+   "trigger": 443.59,
+   "target": 507.45,
+   "rr": 0.97,
+   "vol_avg50": 136572,
+   "vol_today": 53780,
+   "vol_projected": 53780,
+   "vol_needed": 273144,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PATELRMART",
@@ -1660,7 +2308,15 @@
    "turnover_cr": 2.4,
    "hi52": 254.0,
    "rs_3m_pct": -0.9,
-   "score": 10.2
+   "score": 10.2,
+   "trigger": 254.51,
+   "target": 289.32,
+   "rr": 0.97,
+   "vol_avg50": 103421,
+   "vol_today": 41058,
+   "vol_projected": 41058,
+   "vol_needed": 206843,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "HEROMOTOCO",
@@ -1680,7 +2336,15 @@
    "turnover_cr": 346.8,
    "hi52": 6164.0,
    "rs_3m_pct": -6.1,
-   "score": 10.0
+   "score": 10.0,
+   "trigger": 5859.7,
+   "target": 6719.5,
+   "rr": 0.97,
+   "vol_avg50": 648587,
+   "vol_today": 530864,
+   "vol_projected": 530864,
+   "vol_needed": 1297175,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LENSKART",
@@ -1700,7 +2364,15 @@
    "turnover_cr": 385.7,
    "hi52": 762.75,
    "rs_3m_pct": -4.2,
-   "score": 9.7
+   "score": 9.7,
+   "trigger": 764.28,
+   "target": 861.15,
+   "rr": 0.97,
+   "vol_avg50": 5508255,
+   "vol_today": 3539669,
+   "vol_projected": 3539669,
+   "vol_needed": 11016510,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GABRIEL",
@@ -1720,7 +2392,15 @@
    "turnover_cr": 70.9,
    "hi52": 1690.0,
    "rs_3m_pct": 1.5,
-   "score": 9.5
+   "score": 9.5,
+   "trigger": 1613.22,
+   "target": 1821.8,
+   "rr": 0.97,
+   "vol_avg50": 464307,
+   "vol_today": 259112,
+   "vol_projected": 259112,
+   "vol_needed": 928614,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TEXINFRA",
@@ -1740,7 +2420,15 @@
    "turnover_cr": 6.1,
    "hi52": 133.71,
    "rs_3m_pct": 0.3,
-   "score": 9.4
+   "score": 9.4,
+   "trigger": 133.98,
+   "target": 150.71,
+   "rr": 0.97,
+   "vol_avg50": 499120,
+   "vol_today": 91386,
+   "vol_projected": 91386,
+   "vol_needed": 998240,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KAMDHENU",
@@ -1760,7 +2448,15 @@
    "turnover_cr": 4.7,
    "hi52": 43.7,
    "rs_3m_pct": -13.5,
-   "score": 9.3
+   "score": 9.3,
+   "trigger": 39.53,
+   "target": 43.34,
+   "rr": 0.96,
+   "vol_avg50": 1263727,
+   "vol_today": 817127,
+   "vol_projected": 817127,
+   "vol_needed": 2527455,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "HNDFDS",
@@ -1780,7 +2476,15 @@
    "turnover_cr": 3.4,
    "hi52": 677.75,
    "rs_3m_pct": -18.0,
-   "score": 9.2
+   "score": 9.2,
+   "trigger": 612.12,
+   "target": 696.45,
+   "rr": 0.97,
+   "vol_avg50": 59204,
+   "vol_today": 45003,
+   "vol_projected": 45003,
+   "vol_needed": 118408,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SHRIPISTON",
@@ -1800,7 +2504,15 @@
    "turnover_cr": 28.9,
    "hi52": 4843.0,
    "rs_3m_pct": -16.8,
-   "score": 9.2
+   "score": 9.2,
+   "trigger": 4744.47,
+   "target": 5422.0,
+   "rr": 0.97,
+   "vol_avg50": 65169,
+   "vol_today": 65641,
+   "vol_projected": 65641,
+   "vol_needed": 130338,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LICHSGFIN",
@@ -1820,7 +2532,15 @@
    "turnover_cr": 182.1,
    "hi52": 625.8,
    "rs_3m_pct": -3.6,
-   "score": 9.0
+   "score": 9.0,
+   "trigger": 627.05,
+   "target": 715.2,
+   "rr": 0.97,
+   "vol_avg50": 3244874,
+   "vol_today": 3622551,
+   "vol_projected": 3622551,
+   "vol_needed": 6489749,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MMP",
@@ -1840,7 +2560,15 @@
    "turnover_cr": 3.1,
    "hi52": 520.0,
    "rs_3m_pct": -0.2,
-   "score": 9.0
+   "score": 9.0,
+   "trigger": 488.78,
+   "target": 550.55,
+   "rr": 0.97,
+   "vol_avg50": 66688,
+   "vol_today": 21127,
+   "vol_projected": 21127,
+   "vol_needed": 133376,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ULTRACEMCO",
@@ -1860,7 +2588,15 @@
    "turnover_cr": 324.9,
    "hi52": 13110.0,
    "rs_3m_pct": -1.4,
-   "score": 8.9
+   "score": 8.9,
+   "trigger": 13013.98,
+   "target": 14926.0,
+   "rr": 0.97,
+   "vol_avg50": 280655,
+   "vol_today": 220291,
+   "vol_projected": 220291,
+   "vol_needed": 561311,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BLISSGVS",
@@ -1880,7 +2616,15 @@
    "turnover_cr": 16.0,
    "hi52": 739.9,
    "rs_3m_pct": -10.4,
-   "score": 8.8
+   "score": 8.8,
+   "trigger": 701.4,
+   "target": 802.8,
+   "rr": 0.97,
+   "vol_avg50": 235274,
+   "vol_today": 79537,
+   "vol_projected": 79537,
+   "vol_needed": 470548,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TITAN",
@@ -1900,7 +2644,15 @@
    "turnover_cr": 468.3,
    "hi52": 5186.7,
    "rs_3m_pct": -13.7,
-   "score": 8.6
+   "score": 8.6,
+   "trigger": 5066.71,
+   "target": 5772.2,
+   "rr": 0.97,
+   "vol_avg50": 1006697,
+   "vol_today": 1563311,
+   "vol_projected": 1563311,
+   "vol_needed": 2013395,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "STEELCAS",
@@ -1920,7 +2672,15 @@
    "turnover_cr": 4.4,
    "hi52": 399.0,
    "rs_3m_pct": -1.0,
-   "score": 8.5
+   "score": 8.5,
+   "trigger": 399.8,
+   "target": 458.55,
+   "rr": 0.97,
+   "vol_avg50": 119530,
+   "vol_today": 53283,
+   "vol_projected": 53283,
+   "vol_needed": 239061,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "AFFLE",
@@ -1940,7 +2700,15 @@
    "turnover_cr": 38.1,
    "hi52": 1829.1,
    "rs_3m_pct": -7.9,
-   "score": 8.4
+   "score": 8.4,
+   "trigger": 1720.13,
+   "target": 1929.4,
+   "rr": 0.97,
+   "vol_avg50": 249501,
+   "vol_today": 131218,
+   "vol_projected": 131218,
+   "vol_needed": 499002,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GULFOILLUB",
@@ -1960,7 +2728,15 @@
    "turnover_cr": 6.3,
    "hi52": 1230.4,
    "rs_3m_pct": -5.0,
-   "score": 8.4
+   "score": 8.4,
+   "trigger": 1197.39,
+   "target": 1369.4,
+   "rr": 0.97,
+   "vol_avg50": 57014,
+   "vol_today": 36749,
+   "vol_projected": 36749,
+   "vol_needed": 114028,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "UNITDSPR",
@@ -1980,7 +2756,15 @@
    "turnover_cr": 128.1,
    "hi52": 1563.4,
    "rs_3m_pct": -10.1,
-   "score": 8.4
+   "score": 8.4,
+   "trigger": 1523.14,
+   "target": 1711.5,
+   "rr": 0.97,
+   "vol_avg50": 933324,
+   "vol_today": 704400,
+   "vol_projected": 704400,
+   "vol_needed": 1866648,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MARKOLINES",
@@ -2000,7 +2784,15 @@
    "turnover_cr": 6.8,
    "hi52": 191.75,
    "rs_3m_pct": -11.2,
-   "score": 8.3
+   "score": 8.3,
+   "trigger": 182.87,
+   "target": 208.7,
+   "rr": 0.97,
+   "vol_avg50": 396040,
+   "vol_today": 614695,
+   "vol_projected": 614695,
+   "vol_needed": 792080,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PAYTM",
@@ -2020,7 +2812,15 @@
    "turnover_cr": 709.6,
    "hi52": 1960.0,
    "rs_3m_pct": -5.1,
-   "score": 8.2
+   "score": 8.2,
+   "trigger": 1960.01,
+   "target": 2247.9,
+   "rr": 0.97,
+   "vol_avg50": 4102370,
+   "vol_today": 6326022,
+   "vol_projected": 6326022,
+   "vol_needed": 8204740,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GUFICBIO",
@@ -2040,7 +2840,15 @@
    "turnover_cr": 4.8,
    "hi52": 493.95,
    "rs_3m_pct": -14.0,
-   "score": 8.1
+   "score": 8.1,
+   "trigger": 447.79,
+   "target": 484.3,
+   "rr": 0.95,
+   "vol_avg50": 110888,
+   "vol_today": 30302,
+   "vol_projected": 30302,
+   "vol_needed": 221776,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "RADICO",
@@ -2060,7 +2868,15 @@
    "turnover_cr": 178.9,
    "hi52": 4808.6,
    "rs_3m_pct": -5.7,
-   "score": 8.1
+   "score": 8.1,
+   "trigger": 4818.22,
+   "target": 5488.2,
+   "rr": 0.97,
+   "vol_avg50": 402496,
+   "vol_today": 324675,
+   "vol_projected": 324675,
+   "vol_needed": 804992,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ACMESOLAR",
@@ -2080,7 +2896,15 @@
    "turnover_cr": 41.4,
    "hi52": 476.9,
    "rs_3m_pct": -11.3,
-   "score": 8.0
+   "score": 8.0,
+   "trigger": 437.47,
+   "target": 493.9,
+   "rr": 0.97,
+   "vol_avg50": 989426,
+   "vol_today": 688733,
+   "vol_projected": 688733,
+   "vol_needed": 1978853,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ETHOSLTD",
@@ -2100,7 +2924,15 @@
    "turnover_cr": 11.7,
    "hi52": 3124.3,
    "rs_3m_pct": -9.5,
-   "score": 7.9
+   "score": 7.9,
+   "trigger": 2951.79,
+   "target": 3290.8,
+   "rr": 0.97,
+   "vol_avg50": 43980,
+   "vol_today": 14294,
+   "vol_projected": 14294,
+   "vol_needed": 87960,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SATIN",
@@ -2120,7 +2952,15 @@
    "turnover_cr": 14.7,
    "hi52": 274.14,
    "rs_3m_pct": 2.0,
-   "score": 7.8
+   "score": 7.8,
+   "trigger": 265.02,
+   "target": 300.99,
+   "rr": 0.97,
+   "vol_avg50": 607483,
+   "vol_today": 206089,
+   "vol_projected": 206089,
+   "vol_needed": 1214966,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "VMART",
@@ -2140,7 +2980,15 @@
    "turnover_cr": 5.9,
    "hi52": 868.9,
    "rs_3m_pct": -12.7,
-   "score": 7.7
+   "score": 7.7,
+   "trigger": 829.66,
+   "target": 925.2,
+   "rr": 0.97,
+   "vol_avg50": 76380,
+   "vol_today": 55558,
+   "vol_projected": 55558,
+   "vol_needed": 152760,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "AGARWALEYE",
@@ -2160,7 +3008,15 @@
    "turnover_cr": 18.4,
    "hi52": 618.3,
    "rs_3m_pct": -1.8,
-   "score": 7.5
+   "score": 7.5,
+   "trigger": 619.54,
+   "target": 705.4,
+   "rr": 0.97,
+   "vol_avg50": 344913,
+   "vol_today": 193253,
+   "vol_projected": 193253,
+   "vol_needed": 689826,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "OBEROIRLTY",
@@ -2180,7 +3036,15 @@
    "turnover_cr": 82.1,
    "hi52": 2002.3,
    "rs_3m_pct": -7.7,
-   "score": 7.5
+   "score": 7.5,
+   "trigger": 2006.3,
+   "target": 2300.2,
+   "rr": 0.97,
+   "vol_avg50": 455898,
+   "vol_today": 554666,
+   "vol_projected": 554666,
+   "vol_needed": 911796,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PRESTIGE",
@@ -2200,7 +3064,15 @@
    "turnover_cr": 121.8,
    "hi52": 1891.9,
    "rs_3m_pct": 3.1,
-   "score": 7.5
+   "score": 7.5,
+   "trigger": 1895.68,
+   "target": 2164.8,
+   "rr": 0.97,
+   "vol_avg50": 743032,
+   "vol_today": 228713,
+   "vol_projected": 228713,
+   "vol_needed": 1486064,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ALIVUS",
@@ -2220,7 +3092,15 @@
    "turnover_cr": 39.3,
    "hi52": 1554.0,
    "rs_3m_pct": -6.2,
-   "score": 7.4
+   "score": 7.4,
+   "trigger": 1557.11,
+   "target": 1777.6,
+   "rr": 0.97,
+   "vol_avg50": 274563,
+   "vol_today": 140588,
+   "vol_projected": 140588,
+   "vol_needed": 549126,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KRBL",
@@ -2240,7 +3120,15 @@
    "turnover_cr": 26.2,
    "hi52": 452.8,
    "rs_3m_pct": -14.4,
-   "score": 7.3
+   "score": 7.3,
+   "trigger": 443.84,
+   "target": 489.9,
+   "rr": 0.96,
+   "vol_avg50": 654333,
+   "vol_today": 234137,
+   "vol_projected": 234137,
+   "vol_needed": 1308666,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KINGFA",
@@ -2260,7 +3148,15 @@
    "turnover_cr": 6.3,
    "hi52": 6997.0,
    "rs_3m_pct": -6.6,
-   "score": 7.2
+   "score": 7.2,
+   "trigger": 6513.0,
+   "target": 7340.0,
+   "rr": 0.97,
+   "vol_avg50": 9849,
+   "vol_today": 4471,
+   "vol_projected": 4471,
+   "vol_needed": 19699,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ASKAUTOLTD",
@@ -2280,7 +3176,15 @@
    "turnover_cr": 13.3,
    "hi52": 687.7,
    "rs_3m_pct": -8.1,
-   "score": 7.0
+   "score": 7.0,
+   "trigger": 657.36,
+   "target": 752.6,
+   "rr": 0.97,
+   "vol_avg50": 216000,
+   "vol_today": 140283,
+   "vol_projected": 140283,
+   "vol_needed": 432001,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SWANDEF",
@@ -2300,7 +3204,15 @@
    "turnover_cr": 3.5,
    "hi52": 3020.0,
    "rs_3m_pct": -5.2,
-   "score": 7.0
+   "score": 7.0,
+   "trigger": 2985.86,
+   "target": 3424.2,
+   "rr": 0.97,
+   "vol_avg50": 12531,
+   "vol_today": 2966,
+   "vol_projected": 2966,
+   "vol_needed": 25063,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "NUVAMA",
@@ -2320,7 +3232,15 @@
    "turnover_cr": 72.6,
    "hi52": 2066.0,
    "rs_3m_pct": -13.4,
-   "score": 6.9
+   "score": 6.9,
+   "trigger": 1968.23,
+   "target": 2227.8,
+   "rr": 0.97,
+   "vol_avg50": 405681,
+   "vol_today": 342954,
+   "vol_projected": 342954,
+   "vol_needed": 811362,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SOMANYCERA",
@@ -2340,7 +3260,15 @@
    "turnover_cr": 6.8,
    "hi52": 631.7,
    "rs_3m_pct": -16.0,
-   "score": 6.8
+   "score": 6.8,
+   "trigger": 601.2,
+   "target": 690.0,
+   "rr": 0.97,
+   "vol_avg50": 120846,
+   "vol_today": 127117,
+   "vol_projected": 127117,
+   "vol_needed": 241693,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "NUVOCO",
@@ -2360,7 +3288,15 @@
    "turnover_cr": 15.9,
    "hi52": 398.0,
    "rs_3m_pct": -8.3,
-   "score": 6.7
+   "score": 6.7,
+   "trigger": 376.0,
+   "target": 431.5,
+   "rr": 0.97,
+   "vol_avg50": 457879,
+   "vol_today": 112420,
+   "vol_projected": 112420,
+   "vol_needed": 915759,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "CHOLAFIN",
@@ -2380,7 +3316,15 @@
    "turnover_cr": 310.9,
    "hi52": 1952.5,
    "rs_3m_pct": -12.5,
-   "score": 6.5
+   "score": 6.5,
+   "trigger": 1906.31,
+   "target": 2170.1,
+   "rr": 0.97,
+   "vol_avg50": 1854628,
+   "vol_today": 1965212,
+   "vol_projected": 1965212,
+   "vol_needed": 3709256,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "KPIL",
@@ -2400,7 +3344,15 @@
    "turnover_cr": 18.6,
    "hi52": 1490.0,
    "rs_3m_pct": -14.7,
-   "score": 6.5
+   "score": 6.5,
+   "trigger": 1471.64,
+   "target": 1685.5,
+   "rr": 0.97,
+   "vol_avg50": 136803,
+   "vol_today": 54329,
+   "vol_projected": 54329,
+   "vol_needed": 273606,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "SIMPLEXINF",
@@ -2420,7 +3372,15 @@
    "turnover_cr": 7.2,
    "hi52": 308.6,
    "rs_3m_pct": -7.2,
-   "score": 6.5
+   "score": 6.5,
+   "trigger": 309.22,
+   "target": 352.2,
+   "rr": 0.97,
+   "vol_avg50": 256217,
+   "vol_today": 155033,
+   "vol_projected": 155033,
+   "vol_needed": 512435,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TIMETECHNO",
@@ -2440,7 +3400,15 @@
    "turnover_cr": 55.5,
    "hi52": 218.6,
    "rs_3m_pct": -2.1,
-   "score": 6.5
+   "score": 6.5,
+   "trigger": 219.04,
+   "target": 249.7,
+   "rr": 0.97,
+   "vol_avg50": 2953664,
+   "vol_today": 1167477,
+   "vol_projected": 1167477,
+   "vol_needed": 5907329,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BAJAJHLDNG",
@@ -2460,7 +3428,15 @@
    "turnover_cr": 56.6,
    "hi52": 12899.0,
    "rs_3m_pct": -6.3,
-   "score": 6.4
+   "score": 6.4,
+   "trigger": 12924.8,
+   "target": 14748.0,
+   "rr": 0.97,
+   "vol_avg50": 49813,
+   "vol_today": 44369,
+   "vol_projected": 44369,
+   "vol_needed": 99626,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PIDILITIND",
@@ -2480,7 +3456,15 @@
    "turnover_cr": 127.9,
    "hi52": 1707.5,
    "rs_3m_pct": -12.9,
-   "score": 6.4
+   "score": 6.4,
+   "trigger": 1633.26,
+   "target": 1859.8,
+   "rr": 0.97,
+   "vol_avg50": 841174,
+   "vol_today": 806566,
+   "vol_projected": 806566,
+   "vol_needed": 1682348,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BHEL",
@@ -2500,7 +3484,15 @@
    "turnover_cr": 450.4,
    "hi52": 464.0,
    "rs_3m_pct": -9.2,
-   "score": 6.3
+   "score": 6.3,
+   "trigger": 453.3,
+   "target": 518.75,
+   "rr": 0.97,
+   "vol_avg50": 10553833,
+   "vol_today": 6120791,
+   "vol_projected": 6120791,
+   "vol_needed": 21107667,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TBOTEK",
@@ -2520,7 +3512,15 @@
    "turnover_cr": 23.9,
    "hi52": 1772.5,
    "rs_3m_pct": -18.7,
-   "score": 6.3
+   "score": 6.3,
+   "trigger": 1687.97,
+   "target": 1907.7,
+   "rr": 0.97,
+   "vol_avg50": 146480,
+   "vol_today": 52633,
+   "vol_projected": 52633,
+   "vol_needed": 292961,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ORIENTELEC",
@@ -2540,7 +3540,15 @@
    "turnover_cr": 26.6,
    "hi52": 215.0,
    "rs_3m_pct": -8.4,
-   "score": 6.2
+   "score": 6.2,
+   "trigger": 208.11,
+   "target": 237.58,
+   "rr": 0.97,
+   "vol_avg50": 1347891,
+   "vol_today": 90370,
+   "vol_projected": 90370,
+   "vol_needed": 2695783,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GOODLUCK",
@@ -2560,7 +3568,15 @@
    "turnover_cr": 41.5,
    "hi52": 615.0,
    "rs_3m_pct": -2.9,
-   "score": 6.1
+   "score": 6.1,
+   "trigger": 577.95,
+   "target": 663.25,
+   "rr": 0.97,
+   "vol_avg50": 751726,
+   "vol_today": 241092,
+   "vol_projected": 241092,
+   "vol_needed": 1503453,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MUFIN",
@@ -2580,7 +3596,15 @@
    "turnover_cr": 17.2,
    "hi52": 145.0,
    "rs_3m_pct": -16.1,
-   "score": 5.1
+   "score": 5.1,
+   "trigger": 144.29,
+   "target": 164.78,
+   "rr": 0.97,
+   "vol_avg50": 1278783,
+   "vol_today": 1757268,
+   "vol_projected": 1757268,
+   "vol_needed": 2557566,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "HARSHA",
@@ -2600,7 +3624,15 @@
    "turnover_cr": 4.4,
    "hi52": 484.8,
    "rs_3m_pct": -14.3,
-   "score": 4.8
+   "score": 4.8,
+   "trigger": 475.65,
+   "target": 539.25,
+   "rr": 0.97,
+   "vol_avg50": 97430,
+   "vol_today": 33683,
+   "vol_projected": 33683,
+   "vol_needed": 194860,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MOLDTKPAC",
@@ -2620,7 +3652,15 @@
    "turnover_cr": 7.7,
    "hi52": 372.48,
    "rs_3m_pct": -17.6,
-   "score": 4.8
+   "score": 4.8,
+   "trigger": 366.73,
+   "target": 411.0,
+   "rr": 0.97,
+   "vol_avg50": 247672,
+   "vol_today": 167872,
+   "vol_projected": 167872,
+   "vol_needed": 495345,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "QUESS",
@@ -2640,7 +3680,15 @@
    "turnover_cr": 9.3,
    "hi52": 388.75,
    "rs_3m_pct": -13.4,
-   "score": 4.5
+   "score": 4.5,
+   "trigger": 357.31,
+   "target": 408.45,
+   "rr": 0.97,
+   "vol_avg50": 278761,
+   "vol_today": 137538,
+   "vol_projected": 137538,
+   "vol_needed": 557522,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BOSCH-HCIL",
@@ -2660,7 +3708,15 @@
    "turnover_cr": 7.5,
    "hi52": 2037.0,
    "rs_3m_pct": -16.2,
-   "score": 4.2
+   "score": 4.2,
+   "trigger": 1855.2,
+   "target": 2118.0,
+   "rr": 0.97,
+   "vol_avg50": 41270,
+   "vol_today": 14488,
+   "vol_projected": 14488,
+   "vol_needed": 82541,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "AJAXENGG",
@@ -2680,7 +3736,15 @@
    "turnover_cr": 6.0,
    "hi52": 637.5,
    "rs_3m_pct": -6.7,
-   "score": 3.8
+   "score": 3.8,
+   "trigger": 636.27,
+   "target": 730.0,
+   "rr": 0.97,
+   "vol_avg50": 102068,
+   "vol_today": 9860,
+   "vol_projected": 9860,
+   "vol_needed": 204136,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "IDFCFIRSTB",
@@ -2700,7 +3764,15 @@
    "turnover_cr": 188.0,
    "hi52": 89.61,
    "rs_3m_pct": -12.4,
-   "score": 3.8
+   "score": 3.8,
+   "trigger": 89.17,
+   "target": 101.34,
+   "rr": 0.97,
+   "vol_avg50": 23139554,
+   "vol_today": 13186510,
+   "vol_projected": 13186510,
+   "vol_needed": 46279109,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "TTKHLTCARE",
@@ -2720,7 +3792,15 @@
    "turnover_cr": 5.3,
    "hi52": 1247.0,
    "rs_3m_pct": -12.7,
-   "score": 3.8
+   "score": 3.8,
+   "trigger": 1140.28,
+   "target": 1269.4,
+   "rr": 0.97,
+   "vol_avg50": 50600,
+   "vol_today": 6163,
+   "vol_projected": 6163,
+   "vol_needed": 101201,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "RPGLIFE",
@@ -2740,7 +3820,15 @@
    "turnover_cr": 7.0,
    "hi52": 3127.8,
    "rs_3m_pct": -12.8,
-   "score": 3.7
+   "score": 3.7,
+   "trigger": 2855.3,
+   "target": 3239.1,
+   "rr": 0.97,
+   "vol_avg50": 24505,
+   "vol_today": 3270,
+   "vol_projected": 3270,
+   "vol_needed": 49010,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ENTERO",
@@ -2760,7 +3848,15 @@
    "turnover_cr": 34.3,
    "hi52": 2137.6,
    "rs_3m_pct": -12.9,
-   "score": 3.3
+   "score": 3.3,
+   "trigger": 2037.27,
+   "target": 2321.4,
+   "rr": 0.97,
+   "vol_avg50": 190158,
+   "vol_today": 133987,
+   "vol_projected": 133987,
+   "vol_needed": 380316,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GRWRHITECH",
@@ -2780,7 +3876,15 @@
    "turnover_cr": 48.2,
    "hi52": 8079.5,
    "rs_3m_pct": -7.7,
-   "score": 3.2
+   "score": 3.2,
+   "trigger": 8082.13,
+   "target": 9272.0,
+   "rr": 0.97,
+   "vol_avg50": 67548,
+   "vol_today": 28489,
+   "vol_projected": 28489,
+   "vol_needed": 135097,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "MANORAMA",
@@ -2800,7 +3904,15 @@
    "turnover_cr": 28.0,
    "hi52": 2161.0,
    "rs_3m_pct": -18.7,
-   "score": 3.2
+   "score": 3.2,
+   "trigger": 1978.15,
+   "target": 2202.4,
+   "rr": 0.97,
+   "vol_avg50": 147758,
+   "vol_today": 77657,
+   "vol_projected": 77657,
+   "vol_needed": 295516,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "BELRISE",
@@ -2820,7 +3932,15 @@
    "turnover_cr": 106.9,
    "hi52": 268.2,
    "rs_3m_pct": -9.4,
-   "score": 2.9
+   "score": 2.9,
+   "trigger": 250.4,
+   "target": 287.05,
+   "rr": 0.97,
+   "vol_avg50": 4617508,
+   "vol_today": 1747239,
+   "vol_projected": 1747239,
+   "vol_needed": 9235016,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LODHA",
@@ -2840,7 +3960,15 @@
    "turnover_cr": 193.7,
    "hi52": 1344.95,
    "rs_3m_pct": -11.5,
-   "score": 2.6
+   "score": 2.6,
+   "trigger": 1331.16,
+   "target": 1526.0,
+   "rr": 0.97,
+   "vol_avg50": 1694489,
+   "vol_today": 767262,
+   "vol_projected": 767262,
+   "vol_needed": 3388978,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ALEMBICLTD",
@@ -2860,7 +3988,15 @@
    "turnover_cr": 15.6,
    "hi52": 118.23,
    "rs_3m_pct": -14.7,
-   "score": 2.3
+   "score": 2.3,
+   "trigger": 118.47,
+   "target": 133.75,
+   "rr": 0.97,
+   "vol_avg50": 1460829,
+   "vol_today": 344951,
+   "vol_projected": 344951,
+   "vol_needed": 2921659,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "GNA",
@@ -2880,7 +4016,15 @@
    "turnover_cr": 26.4,
    "hi52": 648.0,
    "rs_3m_pct": -11.4,
-   "score": 2.3
+   "score": 2.3,
+   "trigger": 590.18,
+   "target": 669.95,
+   "rr": 0.97,
+   "vol_avg50": 454144,
+   "vol_today": 106080,
+   "vol_projected": 106080,
+   "vol_needed": 908289,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "VINCOFE",
@@ -2900,7 +4044,15 @@
    "turnover_cr": 19.4,
    "hi52": 191.35,
    "rs_3m_pct": -18.2,
-   "score": 2.3
+   "score": 2.3,
+   "trigger": 172.86,
+   "target": 198.08,
+   "rr": 0.97,
+   "vol_avg50": 1171405,
+   "vol_today": 977382,
+   "vol_projected": 977382,
+   "vol_needed": 2342810,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "ARHAM",
@@ -2920,7 +4072,15 @@
    "turnover_cr": 2.7,
    "hi52": 233.7,
    "rs_3m_pct": -10.0,
-   "score": 2.2
+   "score": 2.2,
+   "trigger": 229.46,
+   "target": 260.8,
+   "rr": 0.97,
+   "vol_avg50": 130327,
+   "vol_today": 15888,
+   "vol_projected": 15888,
+   "vol_needed": 260655,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "LTFOODS",
@@ -2940,7 +4100,15 @@
    "turnover_cr": 41.8,
    "hi52": 490.7,
    "rs_3m_pct": -16.8,
-   "score": 2.0
+   "score": 2.0,
+   "trigger": 462.27,
+   "target": 522.65,
+   "rr": 0.97,
+   "vol_avg50": 978693,
+   "vol_today": 180631,
+   "vol_projected": 180631,
+   "vol_needed": 1957386,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "PRINCEPIPE",
@@ -2960,7 +4128,15 @@
    "turnover_cr": 12.8,
    "hi52": 325.9,
    "rs_3m_pct": -12.4,
-   "score": 1.0
+   "score": 1.0,
+   "trigger": 315.03,
+   "target": 358.75,
+   "rr": 0.97,
+   "vol_avg50": 446855,
+   "vol_today": 112948,
+   "vol_projected": 112948,
+   "vol_needed": 893711,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "IGPL",
@@ -2980,7 +4156,15 @@
    "turnover_cr": 3.6,
    "hi52": 617.7,
    "rs_3m_pct": -15.7,
-   "score": 0.9
+   "score": 0.9,
+   "trigger": 579.16,
+   "target": 657.95,
+   "rr": 0.97,
+   "vol_avg50": 63735,
+   "vol_today": 21537,
+   "vol_projected": 21537,
+   "vol_needed": 127471,
+   "box_end": "2026-12-08"
   },
   {
    "symbol": "VINDHYATEL",
@@ -3000,7 +4184,15 @@
    "turnover_cr": 14.5,
    "hi52": 2998.9,
    "rs_3m_pct": -23.3,
-   "score": -2.8
+   "score": -2.8,
+   "trigger": 2705.8,
+   "target": 3101.2,
+   "rr": 0.97,
+   "vol_avg50": 54181,
+   "vol_today": 13713,
+   "vol_projected": 13713,
+   "vol_needed": 108362,
+   "box_end": "2026-12-08"
   }
  ],
  "stats": {
