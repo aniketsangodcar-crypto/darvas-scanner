@@ -3,269 +3,392 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Darvas Box Scanner · NSE</title>
+<title>Darvas Scanner v2 · NSE swing-trading intelligence</title>
 <style>
-:root{--bg:#0f1115;--card:#171a21;--line:#262b36;--tx:#e7e9ee;--mut:#8a92a3;--acc:#e8c547;--up:#3fbf7f;--dn:#e5534b;--blue:#5aa9f8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:18px 16px 8px;max-width:1200px;margin:auto}
-h1{margin:0;font-size:20px}h1 span{color:var(--acc)}
-.meta{color:var(--mut);font-size:12px;margin-top:4px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:1200px;margin:10px auto;padding:0 16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.kpi b{display:block;font-size:20px}.kpi small{color:var(--mut)}
-nav{display:flex;gap:6px;overflow-x:auto;max-width:1200px;margin:6px auto;padding:0 16px}
-nav button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:20px;padding:6px 12px;cursor:pointer;white-space:nowrap;font-size:13px}
-nav button.on{color:#111;background:var(--acc);border-color:var(--acc)}
-main{max-width:1200px;margin:auto;padding:8px 16px 40px}
+:root{--bg:#0f1115;--card:#171a21;--card2:#1d212a;--line:#262b36;--tx:#e7e9ee;--mut:#8a92a3;--acc:#e8c547;--up:#3fbf7f;--dn:#e5534b;--blue:#5aa9f8;--org:#f0a35b}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--blue);text-decoration:none}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:1280px;margin:auto}
+header h1{margin:0;font-size:18px}header h1 span{color:var(--acc)}
+#fresh{margin-left:auto;font-size:12px;color:var(--mut);text-align:right}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1280px;margin:0 auto;padding:0 12px 8px;scrollbar-width:none}
+nav a{color:var(--mut);padding:7px 11px;border-radius:18px;white-space:nowrap;font-size:13px;border:1px solid transparent}
+nav a.on{color:#111;background:var(--acc)}nav a:not(.on):hover{border-color:var(--line)}
+main{max-width:1280px;margin:auto;padding:4px 16px 48px}
+h2{font-size:17px;margin:18px 0 8px}h3{font-size:14px;margin:14px 0 6px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card small{display:block;color:var(--mut);font-size:11.5px}.card b{font-size:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.regime{border-radius:12px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;border:1px solid var(--line)}
+.regime .lvl{font-size:22px;font-weight:800;letter-spacing:.02em}
+.R-STRONG.BULLISH,.R-STRONG_BULLISH{background:#12301f}.R-BULLISH{background:#16281e}.R-NEUTRAL{background:#2a2614}.R-BEARISH{background:#2e1a18}.R-STRONG_BEARISH{background:#3a1715}
+.c-STRONG_BULLISH,.c-BULLISH{color:var(--up)}.c-NEUTRAL{color:var(--acc)}.c-BEARISH,.c-STRONG_BEARISH{color:var(--dn)}
 .wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--mut);font-weight:500;cursor:pointer;position:sticky;top:0;background:var(--card)}
-th:first-child,td:first-child{text-align:left}
-tbody tr{cursor:pointer}tbody tr:hover{background:#1d212a}
-.sym{font-weight:600}.sym:after{content:" ›";color:var(--mut)}
-.up{color:var(--up)}.dn{color:var(--dn)}.tag{font-size:11px;padding:1px 6px;border-radius:6px;background:#3a2f12;color:var(--acc);margin-left:4px}
-.note{color:var(--mut);font-size:12px;margin:10px 2px}.empty{padding:24px;text-align:center;color:var(--mut)}
-.reg-STRONG{color:var(--up)}.reg-OK{color:var(--acc)}.reg-WEAK{color:var(--dn)}
-/* ---- detail sheet ---- */
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10;overflow-y:auto}
-#sheet.on{display:block}
-.panel{max-width:900px;margin:24px auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px}
-@media(max-width:640px){.panel{margin:0;border-radius:0;min-height:100%;border:0;padding:14px 12px}}
-.ph{display:flex;align-items:flex-start;gap:10px}
-.ph h2{margin:0;font-size:22px}.ph .px{font-size:15px;margin-top:2px}
-.ph .x{margin-left:auto;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;flex:none}
-.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
-.p-BREAKOUT{background:#173d2b;color:var(--up)}.p-NEAR{background:#3a2f12;color:var(--acc)}.p-IN_BOX{background:#262b36;color:#c3c8d3}
-.p-BREAKOUT_LOW_VOL{background:#3d2a17;color:#f0a35b}.p-TRADE{background:#16304a;color:var(--blue)}.p-CLOSED{background:#262b36;color:var(--mut)}
-.verdict{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--card);border-left:3px solid var(--acc);font-size:14px}
-.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 4px 2px;margin-top:10px}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:500;cursor:pointer;position:sticky;top:0;background:var(--card);z-index:1}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.small{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.S-PRE_BREAKOUT{background:#3a2f12;color:var(--acc)}.S-BREAKOUT{background:#173d2b;color:var(--up)}.S-WEAK_BREAKOUT{background:#3d2a17;color:var(--org)}
+.S-FAILED_BREAKOUT{background:#3d1a18;color:var(--dn)}.S-RETEST{background:#16304a;color:var(--blue)}.S-CONTINUATION{background:#1d3a33;color:#59d3b0}
+.S-MOMENTUM{background:#2d2244;color:#b799ff}.S-IN_BOX{background:#262b36;color:#c3c8d3}
+.G-Excellent{color:#111;background:var(--up)}.G-Strong{color:#111;background:#9fdc7a}.G-Watchlist{color:#111;background:var(--acc)}.G-Avoid{color:#fff;background:#5a2a28}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.filters input,.filters select{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+.filters input[type=search]{min-width:160px;flex:1;max-width:260px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:16px;padding:5px 10px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--tx);color:#111;border-color:var(--tx)}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.note{color:var(--mut);font-size:12px;margin:8px 2px}
+.bar{height:8px;background:#262b36;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
+.comp{display:grid;grid-template-columns:120px 1fr 54px;gap:8px;align-items:center;margin:6px 0;font-size:12.5px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 4px 2px}
 .chart svg{display:block;width:100%;height:auto}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--mut);padding:2px 8px 6px}
-.legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
-.legend i.dash{border-top-style:dashed}.legend i.boxk{height:9px;border:1px solid var(--acc);background:rgba(232,197,71,.15)}
-.meter{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
-.bar{position:relative;height:12px;background:#262b36;border-radius:6px;margin:8px 0 4px;overflow:visible}
-.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
-.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--acc)}
-.small{font-size:12px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
-.cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.cell small{color:var(--mut);display:block;font-size:11px}.cell b{font-size:16px}
-.sizer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
-.sizer input{width:100px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px}
-.links{margin-top:12px;font-size:13px}.links a{color:var(--blue)}
+.legend i{display:inline-block;width:14px;border-top:2px solid;vertical-align:middle;margin-right:4px}.legend i.d{border-top-style:dashed}
+.verdict{padding:10px 12px;border-radius:10px;background:var(--card);border-left:3px solid var(--acc);margin:10px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.kv small{display:block;color:var(--mut);font-size:11px}.kv b{font-size:15px}
+.flag{color:var(--org);font-size:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.form label{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.form input{width:100%;margin-top:6px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px}
+.btn{background:var(--acc);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+.heat td{text-align:center;font-size:12px;padding:5px}
+ul.tight{margin:4px 0;padding-left:18px}ul.tight li{margin:2px 0}
 </style>
 </head>
 <body>
-<header>
-  <h1>Darvas <span>Box</span> Scanner · NSE</h1>
-  <div class="meta" id="meta">Loading…</div>
-</header>
-<section class="kpis" id="kpis"></section>
-<nav id="tabs"></nav>
-<main><div id="view"></div><p class="note" id="foot"></p></main>
-<div id="sheet"><div class="panel" id="panel"></div></div>
+<header><h1>Darvas <span>Scanner</span> v2</h1><div id="fresh">Loading…</div></header>
+<nav id="nav"></nav>
+<main id="view"><div class="empty">Loading data…</div></main>
 <script>
+"use strict";
 const $=s=>document.querySelector(s);
-const pct=v=>v==null?'–':`<span class="${v>=0?'up':'dn'}">${v>0?'+':''}${v}%</span>`;
-const num=v=>v==null?'–':Number(v).toLocaleString('en-IN');
-const rs=v=>v==null?'–':'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:2});
-const shares=v=>v==null?'–':v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed(2)+' L':num(v);
-let L={},T={open:[],closed:[]},H=[],tab='breakouts',sortKey=null,sortDir=-1,rowsNow=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=(v,d=2)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('en-IN',{maximumFractionDigits:d});
+const rs=v=>v==null||isNaN(v)?'–':'₹'+num(v);
+const pct=(v,d=2)=>v==null||isNaN(v)?'–':`<span class="${v>=0?'up':'dn'}">${v>0?'+':''}${num(v,d)}%</span>`;
+const pp=v=>v==null?'–':`<span class="${v>=0?'up':'dn'}">${v>0?'+':''}${num(v,1)}</span>`;
+const sh=v=>v==null?'–':v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed(2)+' L':num(v,0);
+const SIG={PRE_BREAKOUT:'Pre-breakout',BREAKOUT:'Breakout',WEAK_BREAKOUT:'Weak breakout',FAILED_BREAKOUT:'Failed',RETEST:'Retest',CONTINUATION:'Continuation',MOMENTUM:'Momentum',IN_BOX:'In box'};
+const sigPill=s=>`<span class="pill S-${s}">${SIG[s]||s}</span>`;
+const gradePill=g=>`<span class="pill G-${g}">${g}</span>`;
+let D={latest:{},port:null,research:{summaries:{}},hist:[],bt:null};
+const SETTINGS_DEF={capital:1000000,risk:1,exposure:100,maxpos:8};
+function settings(){try{return {...SETTINGS_DEF,...JSON.parse(localStorage.getItem('darvas_settings')||'{}')}}catch{return {...SETTINGS_DEF}}}
+function size(entry,stop){const S=settings();const per=entry-stop;if(!(per>0))return{qty:0,cap:0,risk:0};
+  const qr=Math.floor(S.capital*S.risk/100/per),qc=Math.floor(S.capital*S.exposure/100/S.maxpos/entry),q=Math.max(0,Math.min(qr,qc));
+  return{qty:q,cap:q*entry,risk:q*per,by:qr<=qc?'risk':'max position size'};}
 
-const symCell=r=>`<span class="sym">${r.symbol}</span>${r.extended?'<span class="tag">extended</span>':''}`;
-const scanCols=[
- ['symbol','Stock',symCell],
- ['price','Price',r=>num(r.price)],['change_pct','Day',r=>pct(r.change_pct)],
- ['box_top','Box top',r=>num(r.box_top)],['box_bottom','Stop (box low)',r=>num(r.box_bottom)],
- ['dist_to_top_pct','vs top',r=>pct(r.dist_to_top_pct)],['risk_pct','Risk',r=>r.risk_pct+'%'],
- ['vol_ratio','Vol ×',r=>r.vol_ratio+'×'],['box_days','Box days',r=>r.box_days],
- ['box_depth_pct','Box depth',r=>r.box_depth_pct+'%'],['rs_3m_pct','RS 3m',r=>pct(r.rs_3m_pct)],
- ['turnover_cr','₹Cr/day',r=>r.turnover_cr],['score','Score',r=>r.score]];
-const openCols=[['symbol','Stock',symCell],['entry_date','Entry date',r=>r.entry_date],['entry','Entry',r=>num(r.entry)],
- ['last_price','Price',r=>num(r.last_price)],['ret_pct','Return',r=>pct(r.ret_pct)],['stop','Stop',r=>num(r.stop)],
- ['initial_stop','Initial stop',r=>num(r.initial_stop)],['moves','Stop raises',r=>(r.stop_moves||[]).length],['vol_ratio','Entry vol ×',r=>r.vol_ratio+'×']];
-const closedCols=[['symbol','Stock',symCell],['entry_date','Entry',r=>r.entry_date],['exit_date','Exit',r=>r.exit_date],
- ['entry','Buy',r=>num(r.entry)],['exit','Sell',r=>num(r.exit)],['ret_pct','Return',r=>pct(r.ret_pct)],['days','Days',r=>r.days]];
+const ROUTES=[['overview','Market Overview'],['pre','Pre-Breakout'],['breakout','Breakouts'],['momentum','Momentum'],['top','Top Ranked'],
+ ['sectors','Sector Rotation'],['portfolio','Paper Portfolio'],['backtest','Backtesting Lab'],['stock','Stock Research'],['settings','Settings']];
+function nav(cur){$('#nav').innerHTML=ROUTES.map(([k,l])=>`<a href="#/${k}" class="${cur===k?'on':''}">${l}</a>`).join('');}
 
-const tabs=[
- ['breakouts','Breakouts',()=>L.breakouts,scanCols,'Price above the box top on ≥2× normal volume. Intraday rows are live and confirm only on the 4 pm run.'],
- ['near','Near breakout',()=>L.near,scanCols,'Within 3% below the box top — the watchlist.'],
- ['low_vol','Low-volume breaks',()=>L.low_vol,scanCols,'Cleared the box top without the volume — Darvas would wait.'],
- ['in_box','In a box',()=>L.in_box,scanCols,'Leaders consolidating in a tight box near 52-week highs.'],
- ['open','Paper trades',()=>T.open,openCols,'Opened on confirmed close breakouts. Stop starts at the box low and moves up to each new box low.'],
- ['closed','Closed trades',()=>T.closed.slice().reverse(),closedCols,'Exited when a day closed below the stop.'],
- ['history','History',null,null,'Confirmed breakouts per session.']];
+/* ---------------- generic stock table ---------------- */
+const COLS={
+ symbol:['Stock',r=>`<b>${esc(r.symbol)}</b>`],signal:['Signal',r=>sigPill(r.signal)],score:['Score',r=>num(r.score,1)],
+ grade:['Grade',r=>gradePill(r.grade)],close:['Price',r=>num(r.close)],change_pct:['Day',r=>pct(r.change_pct)],
+ box_top:['Resistance',r=>num(r.box_top)],box_bottom:['Support',r=>num(r.box_bottom)],dist_to_top_pct:['To resistance',r=>r.dist_to_top_pct==null?'–':num(-r.dist_to_top_pct)+'%'],
+ box_days:['Box days',r=>r.box_days??'–'],contraction:['Vol contraction',r=>r.contraction==null?'–':pct(r.contraction*100,0)],
+ rvol:['Rel. volume',r=>r.rvol==null?'–':num(r.rvol,1)+'×'],rs_rank:['RS rank',r=>num(r.rs_rank,0)],trigger:['Trigger',r=>num(r.trigger)],
+ sector:['Sector',r=>`<span class="small">${esc(r.sector)}</span>`],rr:['R:R (T2)',r=>r.plan&&r.plan.rr_t2!=null?num(r.plan.rr_t2,2):'–'],
+ stop:['Stop',r=>r.plan&&r.plan.valid?num(r.plan.stop):'–'],stop_pct:['Stop %',r=>r.plan&&r.plan.valid?num(r.plan.stop_pct,1)+'%':'–'],
+ breakout_date:['Breakout',r=>r.breakout_date||'–'],failed_date:['Failed on',r=>r.failed_date||'–'],
+ rs_n50_1m:['RS 1m vs N50',r=>pp(r.rs_n50_1m)],rs_n50_3m:['RS 3m vs N50',r=>pp(r.rs_n50_3m)],dist_from_high_pct:['From 52w high',r=>pct(r.dist_from_high_pct,1)],
+ turnover_cr:['₹Cr/day',r=>num(r.turnover_cr,1)],delivery_pct:['Delivery %',r=>r.delivery_pct==null?'<span class="mut">N/A</span>':num(r.delivery_pct,1)],
+};
+const sortVal=(r,k)=>k==='rr'?(r.plan&&r.plan.rr_t2):k==='stop'?(r.plan&&r.plan.stop):k==='stop_pct'?(r.plan&&r.plan.stop_pct):k==='dist_to_top_pct'?-(r[k]??-99):r[k];
+let TS={};
+function stockTable(id,rows,cols,opts={}){
+  const st=TS[id]=TS[id]||{q:'',sector:'',sigs:new Set(opts.defaultSigs||[]),minScore:0,hideAvoid:!!opts.hideAvoid,strong:false,sort:opts.sort||'score',dir:-1};
+  const sectors=[...new Set((D.latest.stocks||[]).map(r=>r.sector))].sort();
+  const strongSec=new Set((D.latest.sectors||[]).filter(s=>s.strength==='strong').map(s=>s.sector));
+  let rs_=rows.filter(r=>(!st.q||r.symbol.includes(st.q.toUpperCase()))&&(!st.sector||r.sector===st.sector)&&(!st.sigs.size||st.sigs.has(r.signal))
+    &&r.score>=st.minScore&&(!st.hideAvoid||r.grade!=='Avoid')&&(!st.strong||strongSec.has(r.sector)));
+  rs_.sort((a,b)=>{const x=sortVal(a,st.sort),y=sortVal(b,st.sort);return ((x??-1e9)>(y??-1e9)?1:(x??-1e9)<(y??-1e9)?-1:0)*st.dir;});
+  const sigChips=opts.sigChips?`<div class="chips">${opts.sigChips.map(s=>`<span class="chip ${st.sigs.has(s)?'on':''}" data-chip="${id}|${s}">${SIG[s]} (${rows.filter(r=>r.signal===s).length})</span>`).join('')}</div>`:'';
+  const html=`<div class="filters"><input type="search" placeholder="Search symbol" value="${esc(st.q)}" data-f="${id}|q">
+   <select data-f="${id}|sector"><option value="">All sectors</option>${sectors.map(s=>`<option ${s===st.sector?'selected':''}>${esc(s)}</option>`).join('')}</select>
+   <label class="small"><input type="checkbox" data-f="${id}|strong" ${st.strong?'checked':''}> strong sectors only</label>
+   <label class="small">Min score <input type="number" min="0" max="100" step="5" value="${st.minScore}" style="width:64px" data-f="${id}|minScore"></label>
+   <label class="small"><input type="checkbox" data-f="${id}|hideAvoid" ${st.hideAvoid?'checked':''}> hide "Avoid"</label>
+   <span class="small">${rs_.length} of ${rows.length}</span></div>${sigChips}
+   ${rs_.length?`<div class="wrap" style="margin-top:8px"><table><thead><tr>${cols.map(c=>`<th data-sort="${id}|${c}">${COLS[c][0]}${st.sort===c?(st.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
+   <tbody>${rs_.slice(0,opts.limit||400).map(r=>`<tr data-sym="${esc(r.symbol)}">${cols.map(c=>`<td>${COLS[c][1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">No stocks match right now.</div>'}`;
+  return `<div id="tbl-${id}">${html}</div>`;
+}
+let lastRender=null;
+function rerender(){lastRender&&lastRender();}
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[id,k]=f.split('|');const st=TS[id];
+  st[k]=e.target.type==='checkbox'?e.target.checked:k==='minScore'?(+e.target.value||0):e.target.value;
+  const pos=e.target.selectionStart;rerender();const el=document.querySelector(`[data-f="${f}"]`);if(el&&el.type==='search'){el.focus();try{el.setSelectionRange(pos,pos)}catch{}}});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-chip]');if(c){const[id,s]=c.dataset.chip.split('|');const st=TS[id];st.sigs.has(s)?st.sigs.delete(s):st.sigs.add(s);rerender();return;}
+  const h=e.target.closest('[data-sort]');if(h){const[id,k]=h.dataset.sort.split('|');const st=TS[id];st.dir=st.sort===k?-st.dir:-1;st.sort=k;rerender();return;}
+  const tr=e.target.closest('tr[data-sym]');if(tr){location.hash='#/stock/'+tr.dataset.sym;return;}
+  const sec=e.target.closest('[data-sector]');if(sec){(TS.top=TS.top||{q:'',sector:'',sigs:new Set(),minScore:0,hideAvoid:true,strong:false,sort:'score',dir:-1}).sector=sec.dataset.sector;location.hash='#/top';}
+});
 
-function table(rows,cols){
-  if(!rows||!rows.length){rowsNow=[];return '<div class="empty">Nothing here right now.</div>';}
-  if(sortKey&&cols.some(c=>c[0]===sortKey))rows=rows.slice().sort((a,b)=>((a[sortKey]??-1e9)>(b[sortKey]??-1e9)?1:-1)*sortDir);
-  rowsNow=rows;
-  return `<div class="wrap"><table><thead><tr>${cols.map(c=>`<th data-k="${c[0]}">${c[1]}${sortKey===c[0]?(sortDir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${
-    rows.map((r,i)=>`<tr data-i="${i}">${cols.map(c=>`<td>${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/* ---------------- pages ---------------- */
+const stocks=()=>D.latest.stocks||[];
+function regimeBanner(){
+  const g=D.latest.regime||{},b=(g.detail||{}).breadth||{},v=(g.detail||{}).volatility||{},n=(g.detail||{}).nifty50||{},n5=(g.detail||{}).nifty500||{};
+  const k=(g.level||'NEUTRAL').replace(' ','_');
+  const advice={STRONG_BULLISH:'Favourable for breakouts.',BULLISH:'Generally favourable; be selective.',NEUTRAL:'Mixed; prefer the highest-quality setups and smaller size.',
+   BEARISH:'Unfavourable: breakouts fail more often. Grades are lowered one level.',STRONG_BEARISH:'Hostile: no new paper entries; grades lowered.'}[k];
+  return `<div class="regime R-${k}"><div><small class="mut">MARKET REGIME</small><div class="lvl c-${k}">${esc(g.level||'–')}</div></div>
+   <div class="small">Score ${num(g.score,0)} / ±100<br>${advice||''}</div>
+   <div class="small">Nifty 50 ${num(n.close,0)} ${n.close>n.ema50?'above':'below'} EMA50 · Nifty 500 ${n5.close?num(n5.close,0):'N/A'}<br>
+   Above EMA20/50/200: ${num(b.pct_above_ema20,0)}% / ${num(b.pct_above_ema50,0)}% / ${num(b.pct_above_ema200,0)}% · A/D 10d ${num(b.ad_ratio_10d,2)}<br>
+   ${esc(v.source||'Volatility')}: ${num(v.value,1)}</div></div>`;
 }
-function histView(){
-  rowsNow=[];
-  if(!H.length)return '<div class="empty">History builds after the first end-of-day run.</div>';
-  return `<div class="wrap"><table><thead><tr><th>Date</th><th>Market</th><th>#</th><th style="text-align:left">Breakouts</th></tr></thead><tbody>${
-    H.slice().reverse().map(h=>`<tr><td>${h.date}</td><td class="reg-${h.regime}">${h.regime}</td><td>${h.breakouts.length}</td><td style="text-align:left;white-space:normal">${h.breakouts.map(b=>`<a href="#${b.symbol}" style="color:var(--tx)">${b.symbol}</a>`).join(', ')||'–'}</td></tr>`).join('')}</tbody></table></div>`;
+function pageOverview(){
+  const S=stocks(),c=D.latest.counts||{},h=D.latest.health||{};
+  const top=S.filter(r=>r.grade!=='Avoid'&&!['IN_BOX','FAILED_BREAKOUT'].includes(r.signal)).slice(0,10);
+  const secs=(D.latest.sectors||[]).filter(s=>s.score!=null).slice(0,6);
+  const fail=D.latest.failed_recent||[];
+  const ps=(D.port&&D.port.summary)||{};
+  return `${regimeBanner()}
+  <div class="grid" style="margin-top:10px">
+   ${[['Pre-breakout',c.PRE_BREAKOUT,'pre'],['Confirmed breakouts',c.BREAKOUT,'breakout'],['Retests',c.RETEST,'breakout'],['Continuation',c.CONTINUATION,'breakout'],
+     ['Momentum',c.MOMENTUM,'momentum'],['Failed breakouts',c.FAILED_BREAKOUT,'breakout']].map(([l,v,r])=>`<a class="card" href="#/${r}" style="color:inherit"><small>${l}</small><b>${v||0}</b></a>`).join('')}
+   <a class="card" href="#/portfolio" style="color:inherit"><small>Paper portfolio</small><b>${ps.return_pct!=null?pct(ps.return_pct):'–'}</b></a>
+  </div>
+  <h2>Top 10 ranked opportunities</h2>
+  ${top.length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Signal</th><th>Score</th><th>Grade</th><th>Price</th><th>Entry</th><th>Stop</th><th>R:R</th><th>Sector</th></tr></thead><tbody>
+   ${top.map(r=>`<tr data-sym="${esc(r.symbol)}"><td><b>${esc(r.symbol)}</b></td><td>${sigPill(r.signal)}</td><td>${num(r.score,1)}</td><td>${gradePill(r.grade)}</td><td>${num(r.close)}</td>
+   <td>${r.plan&&r.plan.valid?num(r.plan.entry):'–'}</td><td>${r.plan&&r.plan.valid?num(r.plan.stop):'–'}</td><td>${r.plan&&r.plan.valid?num(r.plan.rr_t2,2):'–'}</td><td class="small">${esc(r.sector)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty card">No qualifying setups today.</div>'}
+  <div class="two"><div><h2>Strongest sectors</h2><div class="wrap"><table><thead><tr><th>Sector</th><th>RS 1m</th><th>RS 3m</th><th>Trend</th></tr></thead><tbody>
+   ${secs.map(s=>`<tr data-sector="${esc(s.sector)}"><td>${esc(s.sector)}</td><td>${pp(s.rs_1m)}</td><td>${pp(s.rs_3m)}</td><td class="small">${s.trend||''}</td></tr>`).join('')||'<tr><td colspan=4 class="empty">N/A</td></tr>'}</tbody></table></div></div>
+   <div><h2>Recent failed breakouts</h2><div class="wrap"><table><thead><tr><th>Stock</th><th>Broke out</th><th>Failed</th><th>Box top</th><th>Price</th></tr></thead><tbody>
+   ${fail.slice(0,8).map(f=>`<tr data-sym="${esc(f.symbol)}"><td>${esc(f.symbol)}</td><td>${f.breakout_date||''}</td><td>${f.failed_date||''}</td><td>${num(f.box_top)}</td><td>${num(f.close)}</td></tr>`).join('')||'<tr><td colspan=5 class="empty">None in the last 10 sessions</td></tr>'}</tbody></table></div></div></div>
+  <h2>Data health</h2>${healthBlock(h)}`;
 }
-function render(){
-  $('#tabs').innerHTML=tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-t="${t[0]}">${t[1]}${t[2]&&t[2]()?` (${t[2]().length})`:''}</button>`).join('');
-  const t=tabs.find(x=>x[0]===tab);
-  $('#view').innerHTML=t[0]==='history'?histView():table(t[2](),t[3]);
-  $('#foot').textContent=t[4]+' Tap a stock for its chart. Paper signals for study only — not investment advice.';
+function healthBlock(h){
+  const ex=h.excluded||{},dl=h.downloaded||{},idx=h.indices||{};
+  return `<div class="kv"><div><small>Last refresh</small><b>${esc(D.latest.generated_ist||'–')} IST</b><br><span class="small">${esc(D.latest.mode||'')}</span></div>
+  <div><small>Universe</small><b>${num(h.universe,0)}</b><br><span class="small">${esc(h.universe_source||'')}</span></div>
+  <div><small>Prices received</small><b>${num(dl.received,0)}</b><br><span class="small">usable ${num(h.usable,0)} · liquid ${num(h.liquid,0)}</span></div>
+  <div><small>Excluded</small><b>${num((ex.stale||{}).count||0,0)+((ex.short_history||{}).count||0)+((ex.bad_tick||{}).count||0)}</b><br><span class="small">stale ${(ex.stale||{}).count||0} · short ${(ex.short_history||{}).count||0} · bad data ${(ex.bad_tick||{}).count||0}</span></div>
+  <div><small>Delivery data</small><b>${(h.delivery||{}).available?'Available':'N/A'}</b><br><span class="small">${esc((h.delivery||{}).latest||(h.delivery||{}).note||'')}</span></div>
+  <div><small>Indices</small><b>${idx.nifty500?'N50 + N500':'Nifty 50'}</b><br><span class="small">VIX ${idx.india_vix?'yes':'N/A'} · sector indices ${(idx.sector_indices_loaded||[]).length}/${((idx.sector_indices_loaded||[]).length+(idx.sector_indices_missing||[]).length)}</span></div>
+  <div><small>Alerts</small><b>${num((h.alerts||{}).count||0,0)}</b><br><span class="small">Telegram ${esc((h.alerts||{}).telegram||'–')} · email ${esc((h.alerts||{}).email||'–')}</span></div>
+  </div><p class="note">${esc(h.price_source||'')}. Sector map: ${esc((h.sector_map||{}).source||'')} (${num((h.sector_map||{}).stocks,0)} stocks).</p>`;
 }
+function pagePre(){
+  const rows=stocks().filter(r=>r.signal==='PRE_BREAKOUT'||r.signal==='IN_BOX');
+  return `<h2>Pre-breakout scanner</h2><p class="note">Tight Darvas boxes with price 0–5% under resistance, volume contracting or range tightening, resistance tested at least twice, uptrend and RS rank ≥ 50. "In box" rows are consolidating but fail at least one test (shown on the stock page).</p>
+  ${stockTable('pre',rows,['symbol','signal','score','grade','close','box_top','box_bottom','dist_to_top_pct','box_days','contraction','rs_rank','trigger','stop_pct','sector'],{defaultSigs:['PRE_BREAKOUT'],sigChips:['PRE_BREAKOUT','IN_BOX']})}`;
+}
+function pageBreakout(){
+  const rows=stocks().filter(r=>['BREAKOUT','WEAK_BREAKOUT','RETEST','CONTINUATION','FAILED_BREAKOUT'].includes(r.signal));
+  return `<h2>Breakout scanner</h2><p class="note">Confirmed = close above the box top, relative volume ≥ ${num((D.latest.config||{}).min_rvol,1)}×, close > EMA20 > EMA50, 1-month return ahead of Nifty 50, no long upper wick. ${D.latest.mode&&D.latest.mode.startsWith('Intraday')?'<b>Intraday: live and unconfirmed until the close.</b>':''}</p>
+  ${stockTable('bo',rows,['symbol','signal','score','grade','close','change_pct','box_top','rvol','breakout_date','failed_date','stop','rr','rs_rank','sector'],{sigChips:['BREAKOUT','WEAK_BREAKOUT','RETEST','CONTINUATION','FAILED_BREAKOUT']})}`;
+}
+function pageMomentum(){
+  const rows=stocks().filter(r=>r.signal==='MOMENTUM');
+  const lb=D.latest.leaderboard||[];
+  return `<h2>Momentum scanner</h2><p class="note">Close > EMA20 > EMA50 > EMA200, RS rank ≥ 80 and within 7% of the 52-week high. Entry is a move above today's high; more than 6% above EMA20 is flagged as extended.</p>
+  ${stockTable('mom',rows,['symbol','score','grade','close','change_pct','dist_from_high_pct','rs_rank','rs_n50_1m','rs_n50_3m','trigger','stop_pct','rr','sector'])}
+  <h2>Relative-strength leaderboard</h2><p class="note">Relative strength = the stock's return minus the benchmark's return, in percentage points. It is not the RSI oscillator. RS rank is the percentile of a 1w/1m/3m/6m return composite among all liquid NSE stocks.</p>
+  <div class="wrap"><table><thead><tr><th>Stock</th><th>RS rank</th><th>a month ago</th><th>1w vs N50</th><th>1m vs N50</th><th>3m vs N50</th><th>6m vs N50</th><th>3m vs N500</th><th>3m vs sector</th><th>Sector</th></tr></thead><tbody>
+  ${lb.map(r=>`<tr data-sym="${esc(r.symbol)}"><td><b>${esc(r.symbol)}</b></td><td>${num(r.rs_rank,0)}</td><td class="mut">${num(r.rs_rank_prev,0)}</td><td>${pp(r.rs_n50_1w)}</td><td>${pp(r.rs_n50_1m)}</td><td>${pp(r.rs_n50_3m)}</td><td>${pp(r.rs_n50_6m)}</td><td>${pp(r.rs_n500_3m)}</td><td>${pp(r.rs_sector_3m)}</td><td class="small">${esc(r.sector)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function pageTop(){
+  const rows=stocks().filter(r=>r.signal!=='IN_BOX');
+  return `<h2>Top ranked stocks</h2><p class="note">All signals ranked by the 100-point Darvas Quality Score. Sort by R:R to find the best reward-to-risk. Grades: 85+ Excellent, 75+ Strong, 65+ Watchlist, otherwise Avoid. Hard rejections always mean Avoid.</p>
+  ${stockTable('top',rows,['symbol','signal','score','grade','close','stop','stop_pct','rr','rvol','rs_rank','delivery_pct','sector'],{hideAvoid:true,sigChips:['PRE_BREAKOUT','BREAKOUT','RETEST','CONTINUATION','MOMENTUM','WEAK_BREAKOUT']})}`;
+}
+function pageSectors(){
+  const S=D.latest.sectors||[];
+  return `<h2>Sector rotation</h2><p class="note">Ranked by relative performance vs the Nifty 500 over 1 and 3 months (equal weight). "Improving" means the 1-month rank is at least 2 places better than the 3-month rank. Where Yahoo has no NSE sector index, the median of member stocks is used and labelled. Tap a sector to filter the Top Ranked list.</p>
+  <div class="wrap"><table><thead><tr><th>Sector</th><th>Rank</th><th>Strength</th><th>Trend</th><th>1w</th><th>1m</th><th>3m</th><th>RS 1m</th><th>RS 3m</th><th>Avg RS rank</th><th>Leaders</th><th>Basis</th></tr></thead><tbody>
+  ${S.map(s=>`<tr data-sector="${esc(s.sector)}"><td><b>${esc(s.sector)}</b></td><td>${s.rank}</td><td class="${s.strength==='strong'?'up':s.strength==='weak'?'dn':'mut'}">${s.strength}</td><td class="small">${s.trend||'–'}</td>
+   <td>${pct(s.ret_1w)}</td><td>${pct(s.ret_1m)}</td><td>${pct(s.ret_3m)}</td><td>${pp(s.rs_1m)}</td><td>${pp(s.rs_3m)}</td><td>${num(s.avg_rs_rank,0)}</td>
+   <td class="small" style="text-align:left">${(s.leaders||[]).slice(0,3).map(l=>esc(l.symbol)).join(', ')}</td><td class="small" style="text-align:left">${esc(s.basis)}</td></tr>`).join('')||'<tr><td colspan=12 class="empty">Sector data unavailable</td></tr>'}
+  </tbody></table></div>`;
+}
+function lineChart(series,{h=220,fmt=v=>num(v,0),colors=['#e8c547','#8a92a3']}={}){
+  const all=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);if(all.length<2)return '<div class="empty">Not enough data yet.</div>';
+  const W=860,pad=8,padR=70,lo=Math.min(...all),hi=Math.max(...all),n=Math.max(...series.map(s=>s.pts.length));
+  const X=i=>pad+(W-pad-padR)*i/Math.max(1,n-1),Y=v=>10+(hi-v)/((hi-lo)||1)*(h-30);
+  let s=`<svg viewBox="0 0 ${W} ${h}">`;for(let g=0;g<=3;g++){const v=lo+(hi-lo)*g/3;s+=`<line x1="${pad}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262b36"/><text x="${W-padR+6}" y="${Y(v)+4}" font-size="11" fill="#8a92a3">${fmt(v)}</text>`;}
+  series.forEach((se,k)=>{s+=`<polyline fill="none" stroke="${colors[k]}" stroke-width="${k?1.4:2}" points="${se.pts.map((p,i)=>`${X(i)},${Y(p[1])}`).join(' ')}"/>`;});
+  const p0=series[0].pts;s+=`<text x="${pad}" y="${h-4}" font-size="10" fill="#8a92a3">${p0[0][0]}</text><text x="${W-padR}" y="${h-4}" font-size="10" fill="#8a92a3" text-anchor="end">${p0[p0.length-1][0]}</text>`;
+  return s+'</svg>';
+}
+function pagePortfolio(){
+  const P=D.port;if(!P)return '<div class="empty">Portfolio not started yet.</div>';
+  const s=P.summary||{},eq=P.equity_curve||[];
+  const posRow=p=>`<tr data-sym="${esc(p.symbol)}"><td><b>${esc(p.symbol)}</b></td><td>${sigPill((p.signal||'').replace('(v1)',''))}</td><td>${p.entry_date}</td><td>${num(p.entry)}</td><td>${num(p.last_price)}</td>
+    <td>${num(p.qty,0)}/${num(p.qty_initial,0)}</td><td>${num(p.stop)}</td><td>${(p.targets||[]).map((t,i)=>`<span class="${(p.targets_hit||[]).includes(i)?'up':''}">${num(t,1)}</span>`).join(' / ')}</td>
+    <td>${pct((p.last_price/p.entry-1)*100)}</td><td>${rs((p.last_price-p.entry)*p.qty)}</td><td>${rs(p.realised)}</td><td>${p.sessions}</td><td class="small">${esc(p.sector)}</td></tr>`;
+  return `<h2>Paper portfolio</h2><p class="note">Paper only. Starting capital ${rs(P.capital)}, ${num((D.latest.config||{}).risk_per_trade*100,1)}% risk per trade, up to ${(D.latest.config||{}).max_positions} positions. Signals fill at the next open, a third is sold at each target, the stop goes to breakeven after T1, and the position exits after ${(D.latest.config||{}).time_stop_days} sessions. All P&L is after STT, exchange, SEBI, stamp duty, GST, DP charges and slippage.</p>
+  <div class="grid"><div class="card"><small>Equity</small><b>${rs(s.equity)}</b></div><div class="card"><small>Return</small><b>${pct(s.return_pct)}</b></div>
+  <div class="card"><small>Realised P&L</small><b>${rs(s.realised)}</b></div><div class="card"><small>Unrealised</small><b>${rs(s.unrealised)}</b></div>
+  <div class="card"><small>Invested</small><b>${num(s.exposure_pct,1)}%</b></div><div class="card"><small>Open risk</small><b>${num(s.open_risk_pct,2)}%</b></div>
+  <div class="card"><small>Max drawdown</small><b>${pct(s.max_drawdown_pct)}</b></div><div class="card"><small>Win rate</small><b>${s.win_rate_pct!=null?num(s.win_rate_pct,1)+'%':'–'}</b><span class="small"> ${s.closed||0} closed</span></div></div>
+  <h3>Equity curve</h3><div class="chart">${lineChart([{pts:eq.map(x=>[x.date,x.equity])}],{fmt:v=>'₹'+num(v/1e5,1)+'L'})}</div>
+  <h3>Drawdown</h3><div class="chart">${lineChart([{pts:eq.map(x=>[x.date,x.drawdown_pct])}],{h:120,fmt:v=>num(v,1)+'%',colors:['#e5534b']})}</div>
+  <h3>Open positions (${(P.open||[]).length})</h3>${(P.open||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Signal</th><th>Entry date</th><th>Entry</th><th>Last</th><th>Qty</th><th>Stop</th><th>T1/T2/T3</th><th>Unreal. %</th><th>Unreal. ₹</th><th>Realised</th><th>Days</th><th>Sector</th></tr></thead><tbody>${P.open.map(posRow).join('')}</tbody></table></div>`:'<div class="empty card">No open positions.</div>'}
+  <h3>Pending orders for next open (${(P.pending||[]).length})</h3>${(P.pending||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Created</th><th>Planned entry</th><th>Stop</th><th>Score</th><th>Notes</th></tr></thead><tbody>${P.pending.map(o=>`<tr data-sym="${esc(o.symbol)}"><td><b>${esc(o.symbol)}</b></td><td>${o.created}</td><td>${num(o.entry)}</td><td>${num(o.stop)}</td><td>${num(o.score,1)}</td><td class="small" style="text-align:left">${esc(o.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty card">None.</div>'}
+  <div class="two"><div><h3>Sector exposure</h3><div class="card">${Object.entries(s.sector_exposure||{}).map(([k,v])=>`<div class="comp"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${Math.min(100,v)}%;background:var(--blue)"></i></div><span>${num(v,1)}%</span></div>`).join('')||'<span class="small">No exposure.</span>'}</div></div>
+  <div><h3>Correlation</h3><div class="card small">${s.max_pair_correlation?`Highest pair: <b>${esc(s.max_pair_correlation.a)}–${esc(s.max_pair_correlation.b)}</b> ${num(s.max_pair_correlation.corr,2)} (60-day returns). New entries above ${num(0.8,2)} are skipped.`:'Needs two or more open positions.'}</div></div></div>
+  <h3>Closed trades (${(P.closed||[]).length})</h3>${(P.closed||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Entry</th><th>Exit</th><th>Buy</th><th>Avg sell</th><th>Qty</th><th>Net P&L</th><th>Return</th><th>Days</th><th>Exit reason</th><th>Notes</th></tr></thead><tbody>${P.closed.slice().reverse().map(p=>`<tr data-sym="${esc(p.symbol)}"><td><b>${esc(p.symbol)}</b></td><td>${p.entry_date}</td><td>${p.exit_date}</td><td>${num(p.entry)}</td><td>${num(p.exit_price)}</td><td>${p.qty_initial}</td><td>${rs(p.realised)}</td><td>${pct(p.ret_pct)}</td><td>${p.holding_days}</td><td class="small">${esc(p.exit_reason)}</td><td class="small" style="text-align:left">${esc(p.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty card">No closed trades yet.</div>'}`;
+}
+let btPeriod=null;
+function pageBacktest(){
+  const B=D.bt;if(!B||!B.periods)return `<h2>Backtesting lab</h2><div class="empty card">The backtest hasn't run yet. It runs every Saturday, or on demand from GitHub Actions (Backtest workflow).</div>`;
+  const keys=Object.keys(B.periods);btPeriod=btPeriod&&keys.includes(btPeriod)?btPeriod:keys[keys.length-1];const m=B.periods[btPeriod];const bm=m.benchmark||{};
+  const yr=B.yearly||[],sens=B.sensitivity||[],mon=m.monthly||[];
+  const byYear={};mon.forEach(x=>{const[y,mm]=x.month.split('-');(byYear[y]=byYear[y]||{})[+mm]=x.ret_pct;});
+  const cell=v=>v==null?'<td></td>':`<td style="background:${v>=0?`rgba(63,191,127,${Math.min(.85,Math.abs(v)/6+.08)})`:`rgba(229,83,75,${Math.min(.85,Math.abs(v)/6+.08)})`}">${num(v,1)}</td>`;
+  return `<h2>Backtesting lab</h2><p class="note">Generated ${esc(B.generated_ist)} IST · ${num(B.symbols,0)} symbols · ${num(B.events,0)} candidate signals. ${esc((B.data||{}).history_start)} → ${esc((B.data||{}).history_end)}.</p>
+  <div class="chips">${keys.map(k=>`<span class="chip ${k===btPeriod?'on':''}" data-bt="${k}">${k.replace('y',' year')}${B.periods[k].full_history===false?' (partial)':''}</span>`).join('')}</div>
+  <div class="grid" style="margin-top:10px">
+   ${[['Trades',num(m.trades,0)],['Win rate',m.win_rate_pct!=null?num(m.win_rate_pct,1)+'%':'–'],['Profit factor',num(m.profit_factor,2)],['Expectancy / trade',pct(m.expectancy_pct,2)],
+     ['Avg win',pct(m.avg_win_pct)],['Avg loss',pct(m.avg_loss_pct)],['Strategy CAGR',pct(m.cagr_pct)],['Nifty 500 CAGR',pct(bm.cagr_pct)],
+     ['Max drawdown',pct(m.max_drawdown_pct)],['Nifty 500 max DD',pct(bm.max_drawdown_pct)],['Avg holding',num(m.avg_holding_days,1)+' days'],['Streaks W / L',`${m.max_consecutive_wins??'–'} / ${m.max_consecutive_losses??'–'}`]]
+     .map(([l,v])=>`<div class="card"><small>${l}</small><b>${v}</b></div>`).join('')}</div>
+  <h3>Equity vs Nifty 500 (same starting capital)</h3><div class="chart">${lineChart([{pts:(m.equity||[]).map(x=>[x.date,x.equity])},{pts:(m.benchmark_equity||[]).map(x=>[x.date,x.equity])}],{fmt:v=>'₹'+num(v/1e5,1)+'L'})}
+   <div class="legend"><span><i style="color:var(--acc)"></i>Strategy</span><span><i style="color:var(--mut)"></i>Nifty 500 buy &amp; hold</span></div></div>
+  <h3>Monthly returns %</h3><div class="wrap"><table class="heat"><thead><tr><th>Year</th>${'JFMAMJJASOND'.split('').map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${Object.keys(byYear).map(y=>`<tr><td>${y}</td>${Array.from({length:12},(_,i)=>cell(byYear[y][i+1])).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="two"><div><h3>Year by year (out-of-sample: parameters fixed in advance)</h3><div class="wrap"><table><thead><tr><th>Year</th><th>Return</th><th>Max DD</th><th>Trades</th><th>Win rate</th><th>Expectancy</th></tr></thead><tbody>${yr.map(y=>`<tr><td>${y.year}</td><td>${pct(y.ret_pct)}</td><td>${pct(y.max_drawdown_pct)}</td><td>${y.trades}</td><td>${y.win_rate_pct!=null?num(y.win_rate_pct,1)+'%':'–'}</td><td>${pct(y.expectancy_pct)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div><h3>Sensitivity (robustness check, not optimisation)</h3><div class="wrap"><table><thead><tr><th>Min rel. vol</th><th>Stop × ATR</th><th>Trades</th><th>Win %</th><th>PF</th><th>CAGR</th><th>Max DD</th></tr></thead><tbody>${sens.map(g=>`<tr style="${g.default?'outline:1px solid var(--acc)':''}"><td>${g.min_rvol}${g.default?' ★':''}</td><td>${g.stop_atr}</td><td>${g.trades}</td><td>${num(g.win_rate_pct,1)}</td><td>${num(g.profit_factor,2)}</td><td>${pct(g.cagr_pct)}</td><td>${pct(g.max_drawdown_pct)}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">★ = live settings. If results collapse when a parameter moves slightly, the edge is fragile.</p></div></div>
+  ${B.regime_filter?`<h3>Skipping bearish regimes</h3><div class="card small">Same rules, but no entries in BEARISH or STRONG BEARISH markets: ${num(B.regime_filter.trades,0)} trades, win ${num(B.regime_filter.win_rate_pct,1)}%, PF ${num(B.regime_filter.profit_factor,2)}, CAGR ${pct(B.regime_filter.cagr_pct)}, max DD ${pct(B.regime_filter.max_drawdown_pct)}. Signals by regime: ${Object.entries(B.signals_by_regime||{}).map(([k,v])=>`${k} ${v}`).join(' · ')}</div>`:''}
+  <div class="two"><div><h3>Rules tested</h3><div class="card small"><ul class="tight">${Object.entries(B.rules||{}).filter(([k])=>k!=='costs').map(([k,v])=>`<li><b>${esc(k.replace(/_/g,' '))}:</b> ${esc(Array.isArray(v)?v.join(', '):v)}</li>`).join('')}</ul></div></div>
+  <div><h3>Known biases</h3><div class="card small"><ul class="tight">${(B.biases||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div></div></div>
+  ${m.exit_reasons?`<h3>Exit reasons</h3><div class="card small">${Object.entries(m.exit_reasons).map(([k,v])=>`${esc(k)}: <b>${v}</b>`).join(' · ')}</div>`:''}
+  <h3>Recent trades</h3>${(m.recent_trades||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Signal</th><th>Entry</th><th>Exit</th><th>Buy</th><th>Net P&L</th><th>Return</th><th>Days</th><th>Exit reason</th></tr></thead><tbody>${m.recent_trades.slice().reverse().map(t=>`<tr><td>${esc(t.symbol)}</td><td>${sigPill(t.signal)}</td><td>${t.entry_date}</td><td>${t.exit_date}</td><td>${num(t.entry)}</td><td>${rs(t.pnl)}</td><td>${pct(t.ret_pct)}</td><td>${t.days}</td><td class="small">${esc(t.exit_reason)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small">Trades are listed for the longest period.</div>'}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(b){btPeriod=b.dataset.bt;rerender();}});
 
-/* ---------- detail view ---------- */
-function findRecord(sym){
-  for(const k of ['breakouts','low_vol','near','in_box']){const r=(L[k]||[]).find(x=>x.symbol===sym);if(r)return{kind:'scan',r};}
-  const o=T.open.find(x=>x.symbol===sym);if(o)return{kind:'trade',r:o};
-  const c=T.closed.slice().reverse().find(x=>x.symbol===sym);if(c)return{kind:'closed',r:c};
-  return null;
-}
-function verdict(k,r){
-  if(k==='trade'){const n=(r.stop_moves||[]).length;return `<b>Paper trade open.</b> Bought at ${rs(r.entry)} on ${r.entry_date}, now ${pct(r.ret_pct)}. Stop is ${rs(r.stop)}${n?` (raised ${n}× as new boxes formed)`:''} — exit if a day closes below it.`;}
-  if(k==='closed')return `<b>Closed trade.</b> In at ${rs(r.entry)} on ${r.entry_date}, out at ${rs(r.exit)} on ${r.exit_date}: ${pct(r.ret_pct)} in ${r.days} sessions.`;
-  const need=shares(r.vol_needed);
-  switch(r.status){
-    case 'BREAKOUT':return `<b>Breakout.</b> Cleared the box top ${rs(r.box_top)} on <b>${r.vol_ratio}×</b> normal volume. Darvas buy zone — stop at the box low ${rs(r.box_bottom)} (${r.risk_pct}% risk).${r.extended?' <span class="dn">Already '+r.dist_to_top_pct+'% above the box — chasing; better to wait for the next box.</span>':''}${L.mode&&L.mode.startsWith('Intraday')?' <span class="small">Live — confirms only if it closes here.</span>':''}`;
-    case 'BREAKOUT_LOW_VOL':return `<b>Weak breakout.</b> Price is above ${rs(r.box_top)} but volume is only ${r.vol_ratio}× (needs 2×, about ${need} shares). Darvas would wait for volume.`;
-    case 'NEAR':return `<b>On watch.</b> ${Math.abs(r.dist_to_top_pct)}% below the box top. Buy signal = a close above <b>${rs(r.trigger)}</b> on at least <b>${need}</b> shares. Stop would be ${rs(r.box_bottom)}.`;
-    default:return `<b>Inside the box.</b> Trading between ${rs(r.box_bottom)} and ${rs(r.box_top)} for ${r.box_days} sessions. Nothing to do until it closes above ${rs(r.trigger)} on ≥ ${need} shares.`;
-  }
-}
-function chartSVG(c0,k,r,W){
-  W=Math.max(340,Math.round(W||860));const mob=W<640,keep=mob?90:130;
-  const c={};for(const key of ['d','o','h','l','c','v'])c[key]=c0[key].slice(-keep);
-  const n=c.d.length,P=mob?300:430,V=mob?80:110,padL=6,padR=mob?56:64,top=22,gap=22;
-  const cw=(W-padL-padR)/n;const X=i=>padL+cw*i+cw/2;
-  const lines=[];
-  if(k==='scan'){lines.push({v:r.box_top,c:'var(--acc)',l:'Box top'},{v:r.box_bottom,c:'var(--dn)',l:'Stop'},{v:r.trigger,c:'var(--up)',l:'Buy >',dash:1},{v:r.target,c:'var(--blue)',l:'Target',dash:1});}
-  else{lines.push({v:r.entry,c:'var(--blue)',l:'Entry',dash:1},{v:r.stop,c:'var(--dn)',l:'Stop'});if(r.box_top)lines.push({v:r.box_top,c:'var(--acc)',l:'Box top',dash:1});}
-  let lo=Math.min(...c.l),hi=Math.max(...c.h);
-  for(const ln of lines){if(ln.v){lo=Math.min(lo,ln.v);hi=Math.max(hi,ln.v);}}
-  const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+/* ---------------- stock research ---------------- */
+function chartSVG(c0,r,W){
+  W=Math.max(340,Math.round(W||860));const mob=W<640,keep=mob?90:130;const c={};for(const k of ['d','o','h','l','c','v','e20','e50'])c[k]=(c0[k]||[]).slice(-keep);
+  const n=c.d.length,P=mob?300:420,V=mob?80:105,padL=6,padR=mob?58:66,top=22,gap=22,cw=(W-padL-padR)/n,X=i=>padL+cw*i+cw/2;
+  const pl=r.plan&&r.plan.valid?r.plan:null,lines=[];
+  if(r.box_top)lines.push({v:r.box_top,c:'#e8c547',dash:0});
+  if(pl){lines.push({v:pl.stop,c:'#e5534b'},{v:pl.entry,c:'#3fbf7f',dash:1});pl.targets.forEach(t=>lines.push({v:t.price,c:'#5aa9f8',dash:1,lbl:'T'+t.n}));}
+  let lo=Math.min(...c.l),hi=Math.max(...c.h);lines.forEach(l=>{lo=Math.min(lo,l.v);hi=Math.max(hi,l.v)});const pd=(hi-lo)*.06;lo-=pd;hi+=pd;
   const Y=v=>top+(hi-v)/(hi-lo)*(P-top-10);
-  let s=`<svg viewBox="0 0 ${W} ${P+gap+V+18}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Roboto,sans-serif">`;
-  // grid + price labels
-  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,y=Y(v);s+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="#262b36"/><text x="${W-padR+6}" y="${y+4}" font-size="11" fill="#8a92a3">${Math.round(v).toLocaleString('en-IN')}</text>`;}
-  // month labels
-  let lastM='';c.d.forEach((d,i)=>{const m=d.slice(0,7);if(m!==lastM){lastM=m;s+=`<text x="${X(i)}" y="${P+gap+V+14}" font-size="10" fill="#8a92a3" text-anchor="middle">${new Date(d).toLocaleString('en',{month:'short'})}</text>`;}});
-  // the box
-  if(r.box_start){const i0=c.d.findIndex(d=>d>=r.box_start);let i1=c.d.findIndex(d=>d>(r.box_end||'9'));if(i1<0)i1=n;
-    if(i0>=0){const x0=padL+cw*i0,x1=padL+cw*i1,y0=Y(r.box_top),y1=Y(r.box_bottom);
-      s+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="rgba(232,197,71,.12)" stroke="#e8c547" stroke-width="1.5" rx="3"/>`;
-      s+=`<text x="${x0+6}" y="${y0-6}" font-size="12" font-weight="700" fill="#e8c547">BOX · ${r.box_days} days · ${r.box_depth_pct}% deep</text>`;}}
-  // candles
-  for(let i=0;i<n;i++){const up=c.c[i]>=c.o[i],col=up?'#3fbf7f':'#e5534b',x=X(i);
-    s+=`<line x1="${x}" x2="${x}" y1="${Y(c.h[i])}" y2="${Y(c.l[i])}" stroke="${col}" stroke-width="1"/>`;
-    const yb=Y(Math.max(c.o[i],c.c[i])),hb=Math.max(1,Math.abs(Y(c.o[i])-Y(c.c[i])));
-    s+=`<rect x="${x-cw*.35}" y="${yb}" width="${Math.max(1,cw*.7)}" height="${hb}" fill="${col}"/>`;}
-  // level lines with right tags
-  for(const ln of lines){if(!ln.v)continue;const y=Y(ln.v);
-    s+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="${ln.c}" stroke-width="1.3" ${ln.dash?'stroke-dasharray="6 4"':''} opacity=".9"/>`;
-    s+=`<rect x="${W-padR+2}" y="${y-9}" width="${padR-4}" height="18" rx="4" fill="${ln.c}"/><text x="${W-padR/2}" y="${y+4}" font-size="10.5" font-weight="700" fill="#111" text-anchor="middle">${Math.round(ln.v).toLocaleString('en-IN')}</text>`;}
-  // entry / exit markers for trades
-  const mark=(d,price,label,col,upw)=>{const i=c.d.indexOf(d);if(i<0)return;const x=X(i),y=Y(price);
-    s+=`<path d="M${x} ${upw?y+6:y-6} l-7 ${upw?12:-12} h14z" fill="${col}"/><text x="${x}" y="${upw?y+32:y-22}" font-size="11" font-weight="700" fill="${col}" text-anchor="middle">${label}</text>`;};
-  if(r.entry_date)mark(r.entry_date,c.l[c.d.indexOf(r.entry_date)]||r.entry,'BUY','#5aa9f8',true);
-  if(r.exit_date)mark(r.exit_date,c.h[c.d.indexOf(r.exit_date)]||r.exit,'SELL','#e5534b',false);
-  // last price dot
+  let s=`<svg viewBox="0 0 ${W} ${P+gap+V+18}" font-family="-apple-system,Segoe UI,Roboto,sans-serif">`;
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4;s+=`<line x1="${padL}" x2="${W-padR}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262b36"/><text x="${W-padR+6}" y="${Y(v)+4}" font-size="11" fill="#8a92a3">${Math.round(v).toLocaleString('en-IN')}</text>`;}
+  let lm='';c.d.forEach((d,i)=>{const m=d.slice(0,7);if(m!==lm){lm=m;s+=`<text x="${X(i)}" y="${P+gap+V+14}" font-size="10" fill="#8a92a3" text-anchor="middle">${new Date(d).toLocaleString('en',{month:'short'})}</text>`;}});
+  if(r.box_start&&r.box_top){const i0=c.d.findIndex(d=>d>=r.box_start);let i1=c.d.findIndex(d=>d>(r.box_end||'9'));if(i1<0)i1=n;
+    if(i0>=0){const x0=padL+cw*i0,x1=padL+cw*i1;s+=`<rect x="${x0}" y="${Y(r.box_top)}" width="${x1-x0}" height="${Y(r.box_bottom)-Y(r.box_top)}" fill="rgba(232,197,71,.12)" stroke="#e8c547" stroke-width="1.5" rx="3"/><text x="${x0+6}" y="${Y(r.box_top)-6}" font-size="12" font-weight="700" fill="#e8c547">BOX · ${r.box_days} days · ${r.box_depth_pct}% deep</text>`;}}
+  const path=a=>a.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean).join(' ');
+  if(c.e20.length)s+=`<polyline fill="none" stroke="#b799ff" stroke-width="1" opacity=".8" points="${path(c.e20)}"/>`;
+  if(c.e50.length)s+=`<polyline fill="none" stroke="#59d3b0" stroke-width="1" opacity=".8" points="${path(c.e50)}"/>`;
+  for(let i=0;i<n;i++){const up=c.c[i]>=c.o[i],col=up?'#3fbf7f':'#e5534b',x=X(i);s+=`<line x1="${x}" x2="${x}" y1="${Y(c.h[i])}" y2="${Y(c.l[i])}" stroke="${col}"/><rect x="${x-cw*.35}" y="${Y(Math.max(c.o[i],c.c[i]))}" width="${Math.max(1,cw*.7)}" height="${Math.max(1,Math.abs(Y(c.o[i])-Y(c.c[i])))}" fill="${col}"/>`;}
+  lines.forEach(l=>{l.y=Y(l.v);s+=`<line x1="${padL}" x2="${W-padR}" y1="${l.y}" y2="${l.y}" stroke="${l.c}" stroke-width="1.2" ${l.dash?'stroke-dasharray="6 4"':''} opacity=".9"/>`;});
+  const tags=lines.slice().sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)tags[i].ty=Math.max(tags[i].y,(tags[i-1].ty??tags[i-1].y)+19);if(tags[0])tags[0].ty=tags[0].y;
+  tags.forEach(l=>{const y=l.ty??l.y;s+=`<rect x="${W-padR+2}" y="${y-9}" width="${padR-4}" height="18" rx="4" fill="${l.c}"/><text x="${W-padR/2+1}" y="${y+4}" font-size="10" font-weight="700" fill="#111" text-anchor="middle">${l.lbl?l.lbl+' ':''}${Math.round(l.v).toLocaleString('en-IN')}</text>`;});
+  if(r.breakout_date){const i=c.d.indexOf(r.breakout_date);if(i>=0)s+=`<path d="M${X(i)} ${Y(c.l[i])+6} l-6 11 h12z" fill="#3fbf7f"/>`;}
+  if(r.failed_date){const i=c.d.indexOf(r.failed_date);if(i>=0)s+=`<path d="M${X(i)} ${Y(c.h[i])-6} l-6 -11 h12z" fill="#e5534b"/>`;}
   s+=`<circle cx="${X(n-1)}" cy="${Y(c.c[n-1])}" r="3.5" fill="#fff"/>`;
-  // ---- volume panel ----
-  const vTop=P+gap,avg=r.vol_avg50||c.v.slice(-51,-1).reduce((a,b)=>a+b,0)/50,need=r.vol_needed||avg*2;
-  const proj=r.vol_projected&&r.vol_projected>c.v[n-1]?r.vol_projected:0;
-  const vmax=Math.max(...c.v,need,proj)*1.08,VY=v=>vTop+V-(v/vmax)*V;
-  s+=`<text x="${padL}" y="${vTop-6}" font-size="11" fill="#8a92a3">VOLUME</text>`;
-  if(proj){const x=X(n-1);s+=`<rect x="${x-cw*.35}" y="${VY(proj)}" width="${Math.max(1,cw*.7)}" height="${vTop+V-VY(proj)}" fill="none" stroke="#e8c547" stroke-dasharray="3 2"/>`;}
-  for(let i=0;i<n;i++){const x=X(i),last=i===n-1,big=c.v[i]>=need;
-    const col=last?'#e8c547':big?(c.c[i]>=c.o[i]?'#3fbf7f':'#e5534b'):'#3a4150';
-    s+=`<rect x="${x-cw*.35}" y="${VY(c.v[i])}" width="${Math.max(1,cw*.7)}" height="${vTop+V-VY(c.v[i])}" fill="${col}"/>`;}
+  const vT=P+gap,avg=r.vol50||c.v.slice(-51,-1).reduce((a,b)=>a+b,0)/50,need=avg*((D.latest.config||{}).min_rvol||2),vmax=Math.max(...c.v,need)*1.08,VY=v=>vT+V-(v/vmax)*V;
+  s+=`<text x="${padL}" y="${vT-6}" font-size="11" fill="#8a92a3">VOLUME${D.latest.mode&&D.latest.mode.startsWith('Intraday')?' (today projected to full day)':''}</text>`;
+  for(let i=0;i<n;i++){const x=X(i),col=i===n-1?'#e8c547':c.v[i]>=need?(c.c[i]>=c.o[i]?'#3fbf7f':'#e5534b'):'#3a4150';s+=`<rect x="${x-cw*.35}" y="${VY(c.v[i])}" width="${Math.max(1,cw*.7)}" height="${vT+V-VY(c.v[i])}" fill="${col}"/>`;}
   s+=`<line x1="${padL}" x2="${W-padR}" y1="${VY(avg)}" y2="${VY(avg)}" stroke="#8a92a3" stroke-dasharray="4 3"/><text x="${W-padR+6}" y="${VY(avg)+4}" font-size="10" fill="#8a92a3">avg</text>`;
   s+=`<line x1="${padL}" x2="${W-padR}" y1="${VY(need)}" y2="${VY(need)}" stroke="#e8c547" stroke-dasharray="6 4"/><text x="${W-padR+6}" y="${VY(need)+4}" font-size="10" font-weight="700" fill="#e8c547">needed</text>`;
   return s+'</svg>';
 }
-function sizer(entry,stop){
-  let risk=5000;try{risk=+localStorage.getItem('darvas_risk')||5000}catch{}
-  const calc=()=>{const per=entry-stop,q=per>0?Math.floor(risk/per):0;
-    return `Qty <b>${num(q)}</b> · capital ${rs(Math.round(q*entry))} · lose ${rs(Math.round(q*per))} if stopped`;};
-  setTimeout(()=>{const i=$('#risk');if(!i)return;i.oninput=()=>{risk=+i.value||0;try{localStorage.setItem('darvas_risk',risk)}catch{};$('#qty').innerHTML=calc();};},0);
-  return `<div class="sizer"><span>Risk per trade ₹</span><input id="risk" type="number" inputmode="numeric" value="${risk}"><span id="qty">${calc()}</span></div>`;
+function findStock(sym){
+  const r=stocks().find(x=>x.symbol===sym);if(r)return r;
+  const lb=(D.latest.leaderboard||[]).find(x=>x.symbol===sym);if(lb)return{...lb,signal:null,leaderOnly:true};
+  const p=D.port&&[...D.port.open,...D.port.closed].find(x=>x.symbol===sym);if(p)return{symbol:sym,close:p.last_price,signal:null,position:p};
+  return null;
 }
-async function openDetail(sym){
-  const rec=findRecord(sym);if(!rec){return;}
-  const {kind:k,r}=rec;const price=r.price??r.last_price??r.exit;
-  const status=k==='trade'?'TRADE':k==='closed'?'CLOSED':r.status;
-  const label={BREAKOUT:'BREAKOUT',BREAKOUT_LOW_VOL:'LOW-VOL BREAK',NEAR:'NEAR BREAKOUT',IN_BOX:'IN BOX',TRADE:'PAPER TRADE',CLOSED:'CLOSED'}[status];
-  $('#panel').innerHTML=`<div class="ph"><div><h2>${sym}<span class="pill p-${status}">${label}</span></h2>
-    <div class="px">${rs(price)} ${r.change_pct!=null?pct(r.change_pct):''}</div></div><button class="x" data-close aria-label="Close">×</button></div>
-    <div class="verdict">${verdict(k,r)}</div><div class="chart" id="cbox"><div class="empty">Loading chart…</div></div><div id="extra"></div>`;
-  $('#sheet').classList.add('on');document.body.style.overflow='hidden';
-  let c=null;try{const res=await fetch(`data/charts/${encodeURIComponent(sym)}.json?t=${Date.now()}`);if(res.ok)c=await res.json();}catch{}
-  $('#cbox').innerHTML=c?chartSVG(c,k,r,$('#cbox').clientWidth-8)+`<div class="legend">
-      <span><i class="boxk"></i>Darvas box</span>${k==='scan'?'<span><i class="dash" style="color:var(--up)"></i>Buy trigger</span><span><i style="color:var(--dn)"></i>Stop (box low)</span><span><i class="dash" style="color:var(--blue)"></i>Target (box height added to top)</span>':'<span><i class="dash" style="color:var(--blue)"></i>Entry</span><span><i style="color:var(--dn)"></i>Current stop</span>'}
-      <span><i class="dash" style="color:var(--acc)"></i>Volume needed (2× avg)</span><span><i class="dash" style="color:var(--mut)"></i>50-day avg volume</span></div>`
-    :'<div class="empty">Chart not available for this stock yet — it appears after the next scan.</div>';
-  let x='';
-  if(k==='scan'){
-    const vol=r.vol_projected||r.vol_today,ratio=r.vol_needed?vol/r.vol_needed:0,w=Math.min(100,ratio*50);
-    x+=`<div class="meter"><b>Volume check</b> <span class="small">${L.mode&&L.mode.startsWith('Intraday')?'(today projected to full day)':'(today)'}</span>
-      <div class="bar"><b style="width:${w}%;background:${ratio>=1?'var(--up)':'var(--acc)'}"></b><u style="left:50%"></u></div>
-      <div class="small">${shares(vol)} shares = <b style="color:var(--tx)">${r.vol_ratio}×</b> avg · needed ${shares(r.vol_needed)} (2×) · avg ${shares(r.vol_avg50)} · ${ratio>=1?'<span class="up">volume confirmed ✓</span>':`<span>${shares(Math.max(0,r.vol_needed-vol))} more needed</span>`}</div></div>`;
-    x+=`<div class="grid">
-      <div class="cell"><small>Buy above</small><b class="up">${rs(r.trigger)}</b></div>
-      <div class="cell"><small>Stop (box low)</small><b class="dn">${rs(r.box_bottom)}</b></div>
-      <div class="cell"><small>Target</small><b style="color:var(--blue)">${rs(r.target)}</b></div>
-      <div class="cell"><small>Reward : risk</small><b>${r.rr!=null?r.rr+' : 1':'–'}</b></div>
-      <div class="cell"><small>Risk from here</small><b>${r.risk_pct}%</b></div>
-      <div class="cell"><small>Distance to top</small><b>${pct(r.dist_to_top_pct)}</b></div>
-      <div class="cell"><small>Box</small><b>${r.box_days}d · ${r.box_depth_pct}%</b></div>
-      <div class="cell"><small>52-week high</small><b>${rs(r.hi52)}</b></div>
-      <div class="cell"><small>vs Nifty (3m)</small><b>${pct(r.rs_3m_pct)}</b></div>
-      <div class="cell"><small>Traded / day</small><b>₹${r.turnover_cr} Cr</b></div></div>`;
-    x+=sizer(Math.max(price,r.trigger),r.box_bottom);
-  }else{
-    const moves=(r.stop_moves||[]).map(m=>`${m.date}: ${rs(m.stop)}`).join(' → ');
-    x+=`<div class="grid">
-      <div class="cell"><small>Entry</small><b>${rs(r.entry)}</b></div>
-      <div class="cell"><small>${k==='closed'?'Exit':'Last'}</small><b>${rs(k==='closed'?r.exit:r.last_price)}</b></div>
-      <div class="cell"><small>Return</small><b>${pct(r.ret_pct)}</b></div>
-      <div class="cell"><small>${k==='closed'?'Final stop':'Current stop'}</small><b class="dn">${rs(r.stop)}</b></div>
-      <div class="cell"><small>Initial stop</small><b>${rs(r.initial_stop)}</b></div>
-      <div class="cell"><small>Entry volume</small><b>${r.vol_ratio}×</b></div></div>
-      ${moves?`<div class="meter"><b>Stop raises</b><div class="small" style="margin-top:4px">${rs(r.initial_stop)} → ${moves}</div></div>`:''}`;
-  }
-  x+=`<div class="links"><a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(sym)}" target="_blank" rel="noopener">Open in TradingView ↗</a> · <a href="https://www.screener.in/company/${encodeURIComponent(sym)}/" target="_blank" rel="noopener">Fundamentals on Screener ↗</a></div>
-    <p class="note">Paper signals for study only — not investment advice.</p>`;
-  $('#extra').innerHTML=x;
+function pageStock(sym){
+  if(!sym){return `<h2>Stock research</h2><div class="filters"><input type="search" id="stocksearch" placeholder="Type a symbol, e.g. TRENT" autofocus></div>
+   <p class="note">Search any stock on today's lists, or tap a row anywhere in the app. Covers: ${stocks().length} signals and the top 60 by relative strength.</p><div id="stockhits"></div>`;}
+  const r=findStock(sym);
+  if(!r)return `<h2>${esc(sym)}</h2><div class="empty card">${esc(sym)} isn't on today's lists. The research view covers stocks with an active signal, the RS leaderboard and paper positions.</div>`;
+  const R=(D.research.summaries||{})[sym],pl=r.plan&&r.plan.valid?r.plan:null;
+  const comps=r.components||{};
+  const sz=pl?size(pl.entry,pl.stop):null;
+  setTimeout(async()=>{const box=$('#cbox');if(!box)return;try{const res=await fetch(`data/charts/${encodeURIComponent(sym)}.json?t=${Date.now()}`);if(!res.ok)throw 0;const c=await res.json();
+    box.innerHTML=chartSVG(c,r,box.clientWidth-8)+`<div class="legend"><span><i style="color:var(--acc)"></i>Box</span><span><i class="d" style="color:var(--up)"></i>Entry</span><span><i style="color:var(--dn)"></i>Stop</span><span><i class="d" style="color:var(--blue)"></i>Targets 2/3/4%</span><span><i style="color:#b799ff"></i>EMA20</span><span><i style="color:#59d3b0"></i>EMA50</span><span><i class="d" style="color:var(--acc)"></i>Volume needed</span></div>`;}
+    catch{box.innerHTML='<div class="empty">Chart appears after the next scan.</div>';}},0);
+  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px"><h2 style="margin:0">${esc(sym)}</h2>${r.signal?sigPill(r.signal):''} ${r.grade?gradePill(r.grade):''}
+   <span style="font-size:16px">${rs(r.close)} ${r.change_pct!=null?pct(r.change_pct):''}</span><span class="small">${esc(r.sector||'')}${r.sector_strength&&r.sector_strength!=='n/a'?' · '+r.sector_strength+' sector':''}</span>
+   <span style="margin-left:auto" class="small"><a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(sym)}" target="_blank" rel="noopener">TradingView ↗</a> · <a href="https://www.screener.in/company/${encodeURIComponent(sym)}/" target="_blank" rel="noopener">Screener ↗</a></span></div>
+  ${R?`<div class="verdict">${R.ai_text?esc(R.ai_text):`<b>${esc(R.why)}</b> ${esc(R.structure)} ${esc(R.trend)} ${esc(R.volume)} ${esc(R.relative_strength)} ${esc(R.entry)}`}
+   <div class="small" style="margin-top:6px"><b>Risks:</b> ${(R.risks||[]).map(esc).join('; ')}. <b>Invalidated by:</b> ${(R.invalidation||[]).map(esc).join(' or ')||'–'}. <span class="mut">Source: ${esc(R.source)}</span></div></div>`
+   :(r.reasons?`<div class="verdict">${(r.reasons||[]).map(esc).join('; ')}</div>`:'')}
+  ${(r.rejections||[]).length?`<div class="verdict" style="border-color:var(--dn)"><b>Hard rejection:</b> ${r.rejections.map(esc).join('; ')}</div>`:''}
+  <div class="chart" id="cbox" style="margin-top:10px"><div class="empty">Loading chart…</div></div>
+  <div class="two"><div>
+   ${r.score!=null?`<h3>Score ${num(r.score,1)} / 100 · ${esc(r.grade)}</h3><div class="card">${Object.entries(comps).map(([k,v])=>`<div class="comp" title="${esc(v.basis)}"><span>${esc(k)}</span><div class="bar"><i style="width:${v.points/v.max*100}%;background:${v.points/v.max>.66?'var(--up)':v.points/v.max>.33?'var(--acc)':'var(--dn)'}"></i></div><span>${num(v.points,1)}/${v.max}</span></div>`).join('')}
+    ${(r.grade_notes||[]).map(n=>`<div class="flag">${esc(n)}</div>`).join('')}<div class="small" style="margin-top:6px">Hover a bar for what it measures.</div></div>`:''}
+   <h3>Volume & accumulation</h3><div class="kv">
+    <div><small>Relative volume</small><b>${r.rvol!=null?num(r.rvol,2)+'×':'–'}</b></div>
+    <div><small>Volume, last 10d vs prior 50d</small><b>${r.contraction!=null?`<span class="${r.contraction>0?'up':'dn'}">${num(Math.abs(r.contraction*100),0)}% ${r.contraction>0?'lower':'higher'}</span>`:'–'}</b></div>
+    <div><small>Range tightening (ATR10 ÷ box ATR)</small><b>${r.tightening!=null?num(r.tightening,2):'–'}</b></div>
+    <div><small>Chaikin Money Flow (20)</small><b>${r.cmf20!=null?num(r.cmf20,3):'–'}</b></div>
+    <div><small>OBV change, 20 days (× avg daily vol)</small><b>${r.obv_chg20!=null?num(r.obv_chg20*20,1):'–'}</b></div>
+    <div><small>Up-day ÷ down-day volume (20d)</small><b>${r.ud_vol!=null?num(r.ud_vol,2):'–'}</b></div>
+    <div><small>Delivery % (NSE, actual)</small><b>${r.delivery_pct!=null?num(r.delivery_pct,1)+'%':'N/A'}</b>${r.delivery_pct!=null?`<span class="small"> 20d avg ${num(r.delivery_avg20,1)}% · ${esc(r.delivery_date)}</span>`:''}</div>
+    <div><small>Delivery qty trend (5d vs 20d)</small><b>${r.delivery_qty_trend!=null?pct(r.delivery_qty_trend,1):'N/A'}</b></div></div>
+    <p class="note">Delivery figures are NSE's reported numbers. CMF, OBV and volume ratios are estimates calculated from price and volume.</p>
+  </div><div>
+   <h3>Trade plan</h3>${pl?`<div class="kv"><div><small>Entry</small><b class="up">${rs(pl.entry)}</b><span class="small"> ${esc(pl.entry_note)}</span></div>
+    <div><small>Stop-loss</small><b class="dn">${rs(pl.stop)}</b><span class="small"> −${num(pl.stop_pct,2)}% · ${esc(pl.stop_basis)}</span></div>
+    <div><small>Risk / share</small><b>${rs(pl.risk_per_share)}</b></div><div><small>ATR (daily)</small><b>${num(pl.atr_pct,2)}%</b></div></div>
+    <div class="wrap" style="margin-top:8px"><table><thead><tr><th>Target</th><th>Price</th><th>R:R</th><th>Net after costs</th><th>Check</th></tr></thead><tbody>${pl.targets.map(t=>`<tr><td>T${t.n} (+${t.pct}%)</td><td>${num(t.price)}</td><td>${num(t.rr,2)}</td><td>${pct(t.net_pct)}</td><td class="${t.status==='clear'?'up':'flag'}" style="text-align:left;white-space:normal">${t.status==='clear'?'clear':t.flags.map(esc).join('; ')}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">${esc(pl.resistance_note)}. Net loss at the stop after costs: ${pct(pl.loss_at_stop_net_pct)}.${pl.problem?` <span class="flag">${esc(pl.problem)}</span>`:''}</p>
+    <div class="card"><b>Position size</b> <span class="small">(from your <a href="#/settings">settings</a>: ${rs(settings().capital)}, ${settings().risk}% risk)</span><br>
+     Qty <b>${num(sz.qty,0)}</b> · capital ${rs(sz.cap)} · max loss ${rs(sz.risk)} <span class="small">(limited by ${esc(sz.by)})</span></div>`:'<div class="card small">No valid trade plan for this signal.</div>'}
+   <h3>Relative strength (percentage points vs benchmark)</h3><div class="wrap"><table><thead><tr><th></th><th>1 week</th><th>1 month</th><th>3 months</th><th>6 months</th></tr></thead><tbody>
+    <tr><td>Stock return</td>${['1w','1m','3m','6m'].map(p=>`<td>${pct(r['ret_'+p])}</td>`).join('')}</tr>
+    ${[['n50','vs Nifty 50'],['n500','vs Nifty 500'],['sector','vs sector']].map(([k,l])=>`<tr><td>${l}</td>${['1w','1m','3m','6m'].map(p=>`<td>${r[`rs_${k}_${p}`]==null?'<span class="mut">N/A</span>':pp(r[`rs_${k}_${p}`])}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="note">RS rank ${num(r.rs_rank,0)}/100${r.rs_improving?' · improving':''}. This is relative performance, not RSI.</p>
+   ${r.box_top?`<h3>Box</h3><div class="kv"><div><small>Resistance</small><b>${rs(r.box_top)}</b></div><div><small>Support</small><b>${rs(r.box_bottom)}</b></div><div><small>Length</small><b>${r.box_days} sessions</b></div><div><small>Depth</small><b>${r.box_depth_pct}%</b></div><div><small>Resistance tests</small><b>${r.touches??'–'}</b></div><div><small>Box period</small><b class="small">${esc(r.box_start)} → ${esc(r.box_end)}</b></div></div>`:''}
+  </div></div>
+  ${r.reasons&&r.reasons.length?`<h3>Signal logic</h3><div class="card small"><ul class="tight">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <p class="note">Paper signals for research only. This is not investment advice.</p>`;
 }
-function closeDetail(){$('#sheet').classList.remove('on');document.body.style.overflow='';}
-function route(){const s=decodeURIComponent(location.hash.slice(1));if(s)openDetail(s);else closeDetail();}
-window.addEventListener('hashchange',route);
+document.addEventListener('input',e=>{if(e.target.id!=='stocksearch')return;const q=e.target.value.toUpperCase();
+  const all=[...stocks().map(r=>r.symbol),...(D.latest.leaderboard||[]).map(r=>r.symbol)];const hits=[...new Set(all)].filter(s=>q&&s.includes(q)).slice(0,30);
+  $('#stockhits').innerHTML=hits.map(s=>`<a class="chip" href="#/stock/${s}" style="display:inline-block;margin:3px">${s}</a>`).join('')||(q?'<div class="small">No match on today\'s lists.</div>':'');});
+function pageSettings(){
+  const S=settings(),cfg=D.latest.config||{};
+  return `<h2>Settings</h2><p class="note">Your trading constraints, saved in this browser only. They drive the position size on every stock page. The scanner and paper portfolio use the defaults in <code>scanner/config.py</code> (shown below).</p>
+  <div class="form"><label>Available trading capital (₹)<input id="s_capital" type="number" value="${S.capital}"></label>
+   <label>Maximum risk per trade (% of capital)<input id="s_risk" type="number" step="0.1" value="${S.risk}"></label>
+   <label>Maximum portfolio exposure (%)<input id="s_exposure" type="number" value="${S.exposure}"></label>
+   <label>Maximum simultaneous trades<input id="s_maxpos" type="number" value="${S.maxpos}"></label></div>
+  <p><button class="btn" id="s_save">Save</button> <span id="s_msg" class="small"></span></p>
+  <p class="small">Per trade: risk ${rs(S.capital*S.risk/100)}, max position ${rs(S.capital*S.exposure/100/S.maxpos)}.</p>
+  <h3>Server defaults (config.py)</h3><div class="card small">Min relative volume ${cfg.min_rvol}× · targets ${(cfg.targets||[]).map(x=>x*100+'%').join(', ')} · max stop ${num((cfg.max_stop_pct||0)*100,0)}% · paper capital ${rs(cfg.capital)} · risk ${num((cfg.risk_per_trade||0)*100,1)}% · ${cfg.max_positions} positions · time stop ${cfg.time_stop_days} sessions<br>
+  Score weights: ${Object.entries(cfg.weights||{}).map(([k,v])=>`${k} ${v}`).join(' · ')}<br>
+  Costs: STT ${num((cfg.costs||{}).stt_pct*100,2)}% each side · stamp ${num((cfg.costs||{}).stamp_pct*100,3)}% buy · exchange ${num((cfg.costs||{}).exchange_pct*100,5)}% · GST 18% · DP ₹${(cfg.costs||{}).dp_per_sell}/sell · slippage ${num((cfg.costs||{}).slippage_pct*100,2)}% each side</div>
+  <h3>Data health</h3>${healthBlock(D.latest.health||{})}`;
+}
+document.addEventListener('click',e=>{if(e.target.id!=='s_save')return;const v=k=>+$('#s_'+k).value;
+  const S={capital:v('capital'),risk:v('risk'),exposure:v('exposure'),maxpos:Math.max(1,v('maxpos'))};try{localStorage.setItem('darvas_settings',JSON.stringify(S));$('#s_msg').textContent='Saved.';}catch{$('#s_msg').textContent='This browser blocked saving.';}});
 
-document.addEventListener('click',e=>{
-  if(e.target.closest('[data-close]')||e.target.id==='sheet'){location.hash='';return;}
-  const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;sortKey=null;render();return;}
-  const h=e.target.closest('th[data-k]');if(h){const k=h.dataset.k;sortDir=sortKey===k?-sortDir:-1;sortKey=k;render();return;}
-  const tr=e.target.closest('tr[data-i]');if(tr&&rowsNow[tr.dataset.i]){location.hash=rowsNow[tr.dataset.i].symbol;}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash)location.hash='';});
+/* ---------------- router ---------------- */
+const PAGES={overview:pageOverview,pre:pagePre,breakout:pageBreakout,momentum:pageMomentum,top:pageTop,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
+function route(){
+  const h=location.hash.replace(/^#\/?/,'');let[pg,arg]=h.split('/');
+  if(!PAGES[pg]&&pg!=='stock'){if(pg&&/^[A-Z0-9&_.-]+$/.test(pg)){arg=pg;pg='stock';}else pg='overview';}   // v1 links (#SYMBOL) still work
+  nav(pg);lastRender=()=>{$('#view').innerHTML=pg==='stock'?pageStock(arg&&decodeURIComponent(arg)):PAGES[pg]();};lastRender();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
 async function get(f,d){try{const r=await fetch(`data/${f}?t=${Date.now()}`);return r.ok?await r.json():d}catch{return d}}
 (async()=>{
-  [L,T,H]=await Promise.all([get('latest.json',{}),get('trades.json',{open:[],closed:[]}),get('history.json',[])]);
-  if(!L.generated_ist){$('#meta').textContent='No scan yet — run the workflow once from the Actions tab.';L={breakouts:[],near:[],low_vol:[],in_box:[]};render();return;}
-  const g=L.regime||{},s=L.stats||{},c=L.counts||{};
-  $('#meta').innerHTML=`Updated ${L.generated_ist} IST · ${L.mode} · ${num(L.scanned)} stocks scanned${L.note?' · '+L.note:''}`;
-  $('#kpis').innerHTML=[
-    [`<span class="reg-${g.state}">${g.state||'–'}</span>`,`Nifty ${num(g.nifty)} · 50DMA ${num(g.dma50)}`],
-    [c.breakout??0,'Breakouts'],[c.near??0,'Near breakout'],[c.in_box??0,'In a box'],
-    [s.open??0,'Open paper trades'],[s.win_rate_pct!=null?s.win_rate_pct+'%':'–',`Win rate (${s.closed||0} closed)`],
-    [s.avg_ret_pct!=null?pct(s.avg_ret_pct):'–','Avg closed return']
-  ].map(k=>`<div class="kpi"><b>${k[0]}</b><small>${k[1]}</small></div>`).join('');
-  if(!c.breakout&&c.near)tab='near';
-  render();route();
+  [D.latest,D.port,D.research,D.hist,D.bt]=await Promise.all([get('latest.json',{}),get('portfolio.json',null),get('research.json',{summaries:{}}),get('history.json',[]),get('backtest.json',null)]);
+  if(D.latest.version!==2){D.latest={stocks:[],counts:{},health:{},note:'Upgrading: v2 data appears after the next scan.'};}
+  $('#fresh').innerHTML=D.latest.generated_ist?`Data: ${esc(D.latest.session_date)} · refreshed ${esc(D.latest.generated_ist)} IST<br>${esc(D.latest.mode||'')}${D.latest.note?' · '+esc(D.latest.note):''}`:esc(D.latest.note||'No data yet');
+  route();
 })();
 </script>
 </body>
