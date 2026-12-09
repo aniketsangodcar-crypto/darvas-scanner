@@ -6,7 +6,7 @@ on:
     - cron: "15 4 * * 1-5"    # 09:45 IST  – after the opening noise
     - cron: "30 6 * * 1-5"    # 12:00 IST  – midday
     - cron: "45 8 * * 1-5"    # 14:15 IST  – afternoon
-    - cron: "30 10 * * 1-5"   # 16:00 IST  – after close: confirms breakouts, updates paper trades
+    - cron: "30 10 * * 1-5"   # 16:00 IST  – after close: confirms signals, updates the paper portfolio
   workflow_dispatch:
     inputs:
       mode:
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -36,6 +36,8 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Test suite (nothing is published if any test fails)
+        run: python -m pytest -q
       - name: Run scanner
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
@@ -43,8 +45,12 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           ALERT_TO: ${{ secrets.ALERT_TO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python -m scanner.run --mode "${{ github.event.inputs.mode || 'auto' }}"
-      - name: Save results (state only — chart files are published, not committed)
+      - name: Save state (chart files are published, not committed)
         run: |
           git config user.name "darvas-bot"
           git config user.email "darvas-bot@users.noreply.github.com"

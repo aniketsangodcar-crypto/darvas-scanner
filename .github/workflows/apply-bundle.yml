@@ -1,0 +1,39 @@
+name: Apply code bundle
+
+# Code updates arrive as one compressed file (bundle/update.tar.xz). This workflow unpacks it,
+# runs the full test suite and commits the new code only if every test passes.
+# Live state (docs/data/*.json) and workflow files are never overwritten by a bundle.
+
+on:
+  push:
+    paths: ["bundle/*.tar.xz"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Unpack
+        run: |
+          mkdir -p /tmp/new && tar -xJf bundle/update.tar.xz -C /tmp/new
+          if [ -f /tmp/new/DELETE ]; then while read -r f; do [ -n "$f" ] && git rm -rf --ignore-unmatch "$f"; done < /tmp/new/DELETE; fi
+          rsync -a --exclude '.github/' --exclude 'docs/data/*.json' --exclude 'DELETE' /tmp/new/ ./
+      - run: pip install -r requirements.txt
+      - name: Test suite
+        run: python -m pytest -q
+      - name: Commit
+        run: |
+          git config user.name "darvas-bot"
+          git config user.email "darvas-bot@users.noreply.github.com"
+          git rm -q bundle/update.tar.xz
+          git add -A
+          git commit -m "Apply code bundle: $(cat /tmp/new/BUNDLE_NOTE 2>/dev/null || echo update)"
+          git pull --rebase --autostash && git push
