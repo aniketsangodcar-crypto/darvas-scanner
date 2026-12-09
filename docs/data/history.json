@@ -1,7 +1,1 @@
-[
- {
-  "date": "2026-12-09",
-  "regime": "STRONG",
-  "breakouts": []
- }
-]
+[{"date":"2026-12-09","regime":"BULLISH","counts":{"MOMENTUM":127,"IN_BOX":49,"RETEST":10,"PRE_BREAKOUT":9,"CONTINUATION":6,"WEAK_BREAKOUT":1,"FAILED_BREAKOUT":5},"breakouts":[],"failed":["PTCIL","POWERGRID","VBL","SOBHA","GILLETTE"]}]
