@@ -72,6 +72,16 @@ def _clean_num(d: dict) -> dict:
     return out
 
 
+def _scale_partial_volume(df: pd.DataFrame, frac: float) -> pd.DataFrame:
+    """Estimate full-session volume without assigning a float into an integer column."""
+    out = df.copy()
+    if out.empty or "Volume" not in out.columns or frac <= 0:
+        return out
+    out["Volume"] = pd.to_numeric(out["Volume"], errors="coerce").astype("float64")
+    out.loc[out.index[-1], "Volume"] = float(out["Volume"].iloc[-1]) / frac
+    return out
+
+
 def snapshot(raw: dict[str, pd.DataFrame], n50: pd.DataFrame, n500: pd.DataFrame | None, vix: pd.DataFrame | None,
              sector_idx: dict[str, pd.DataFrame], smap: dict[str, str], delivery: dict, now: pd.Timestamp,
              mode: str, book: dict, memory: dict) -> dict:
@@ -85,8 +95,7 @@ def snapshot(raw: dict[str, pd.DataFrame], n50: pd.DataFrame, n500: pd.DataFrame
     F_by: dict[str, pd.DataFrame] = {}
     for s, df in raw.items():
         if live and frac < 1:
-            df = df.copy()
-            df.iloc[-1, df.columns.get_loc("Volume")] = df["Volume"].iloc[-1] / frac
+            df = _scale_partial_volume(df, frac)
         F_by[s] = prepare(df)
     liquid = {s for s, F in F_by.items()
               if F["Close"].iat[-1] >= C.MIN_PRICE and (F["turnover_cr"].iat[-1] or 0) >= C.MIN_TURNOVER_CR}

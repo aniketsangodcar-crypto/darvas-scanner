@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from scanner import portfolio as PF
-from scanner.run import _json_default, snapshot
+from scanner.run import _json_default, _scale_partial_volume, snapshot
 from tests.conftest import bars, setup_series
 
 
@@ -41,3 +41,12 @@ def test_snapshot_end_to_end():
     # JSON-serialisable (what the dashboard reads)
     json.dumps({k: v for k, v in snap.items() if k != "F_by"}, default=_json_default)
     assert book["equity_curve"][-1]["equity"] == book["capital"]
+
+
+
+def test_partial_volume_scaling_accepts_fractional_estimates():
+    frame = bars(np.linspace(100, 120, 5), vols=np.array([1000, 1100, 1200, 1300, 500], dtype="int64"))
+    scaled = _scale_partial_volume(frame, 0.4)
+    assert scaled["Volume"].dtype == "float64"
+    assert scaled["Volume"].iloc[-1] == 1250.0
+    assert frame["Volume"].iloc[-1] == 500  # original input remains unchanged
