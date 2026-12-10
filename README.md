@@ -67,6 +67,8 @@ Weights and thresholds are in `scanner/config.py`.
 | 16:00 (Mon–Fri) | End-of-day scan: signals on the close, paper orders for the next open, trailing and time stops, equity curve, AI summaries |
 | Saturday 06:00 | 1-, 3- and 5-year backtest, then republishes the dashboard |
 
+You can also run an **on-demand scan**: open [Actions → Darvas scan](https://github.com/aniketsangodcar-crypto/darvas-scanner/actions/workflows/scan.yml), choose **Run workflow**, select `auto`, `intraday` or `eod`, and confirm. When the run finishes and Pages publishes, use **Reload data** on the dashboard to fetch the latest JSON immediately. The dashboard's **Run scan now** shortcut opens this workflow page; it does not bypass GitHub's sign-in and workflow permissions.
+
 The full test suite runs before every scan and every code update. Nothing is published if a test fails.
 
 ## Setup and secrets (Settings → Secrets and variables → Actions)

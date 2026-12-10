@@ -10,8 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "auto / intraday / eod"
-        default: "auto"
+        description: "Scan mode: auto chooses intraday or end-of-day based on market hours"
+        type: choice
+        options:
+          - auto
+          - intraday
+          - eod
+        default: auto
 
 permissions:
   contents: write

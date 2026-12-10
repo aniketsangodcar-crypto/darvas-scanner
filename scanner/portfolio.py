@@ -34,10 +34,11 @@ def migrate(old: dict) -> dict:
     for t in old.get("open", []):
         qty = max(1, math.floor(C.PAPER_CAPITAL * C.RISK_PER_TRADE / max(t["entry"] - t["stop"], 0.01)))
         qty = min(qty, math.floor(C.PAPER_CAPITAL / C.MAX_POSITIONS / t["entry"]))
-        book["open"].append(_position(t["symbol"], "Unclassified", "BREAKOUT(v1)", None, None, t["entry_date"],
-                                      t["entry"], qty, t["stop"], [round(t["entry"] * (1 + p), 2) for p in C.TARGETS],
-                                      "migrated from v1 paper book"))
-        book["cash"] -= qty * t["entry"]
+        pos = _position(t["symbol"], "Unclassified", "BREAKOUT(v1)", None, None, t["entry_date"],
+                        t["entry"], qty, t["stop"], [round(t["entry"] * (1 + p), 2) for p in C.TARGETS],
+                        "migrated from v1 paper book")
+        book["open"].append(pos)
+        book["cash"] -= qty * t["entry"] + pos["charges"]
     book["legacy_closed"] = old.get("closed", [])
     return book
 
@@ -47,7 +48,8 @@ def _position(sym, sector, signal, score, grade, date, price, qty, stop, targets
             "entry_date": date, "entry": round(price, 2), "qty_initial": int(qty), "qty": int(qty),
             "stop": round(stop, 2), "initial_stop": round(stop, 2), "targets": targets, "targets_hit": [],
             "exits": [], "last_price": round(price, 2), "sessions": 0, "stop_moves": [], "notes": note,
-            "charges": round(order_costs(price * qty, "buy"), 2), "realised": 0.0}
+            "charges": round(order_costs(price * qty, "buy"), 2),
+            "entry_charges_remaining": round(order_costs(price * qty, "buy"), 2), "realised": 0.0}
 
 
 def _sell(book, p, qty, price, date, reason):
@@ -56,15 +58,22 @@ def _sell(book, p, qty, price, date, reason):
         return
     px = price * (1 - C.COSTS["slippage_pct"])
     ch = order_costs(px * qty, "sell")
-    pnl = (px - p["entry"]) * qty - ch
-    p["exits"].append({"date": date, "qty": int(qty), "price": round(px, 2), "reason": reason, "pnl": round(pnl, 2)})
+    remaining_qty = p["qty"]
+    # Older saved books only have the original total buy charge. Estimate the
+    # unallocated balance pro-rata from the shares still open.
+    entry_remaining = float(p.get("entry_charges_remaining",
+                                  p.get("charges", 0.0) * remaining_qty / max(1, p.get("qty_initial", remaining_qty))))
+    entry_charge = entry_remaining if qty == remaining_qty else entry_remaining * qty / remaining_qty
+    pnl = (px - p["entry"]) * qty - ch - entry_charge
+    p["exits"].append({"date": date, "qty": int(qty), "price": round(px, 2), "reason": reason,
+                       "sell_charges": round(ch, 2), "entry_charges": round(entry_charge, 2), "pnl": round(pnl, 2)})
     p["qty"] -= qty
+    p["entry_charges_remaining"] = max(0.0, round(entry_remaining - entry_charge, 6))
     p["realised"] = round(p["realised"] + pnl, 2)
     book["cash"] += px * qty - ch
     book["realised"] = round(book["realised"] + pnl, 2)
     if p["qty"] == 0:
-        p["realised"] = round(p["realised"] - p["charges"], 2)   # buy-side charges booked at close-out
-        book["realised"] = round(book["realised"] - p["charges"], 2)
+        p["entry_charges_remaining"] = 0.0
         p["exit_date"], p["exit_reason"] = date, reason
         p["exit_price"] = round(sum(e["price"] * e["qty"] for e in p["exits"]) / p["qty_initial"], 2)
         p["ret_pct"] = round(p["realised"] / (p["entry"] * p["qty_initial"]) * 100, 2)

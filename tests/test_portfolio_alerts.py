@@ -50,6 +50,28 @@ def test_pending_fill_targets_breakeven_and_stop():
     assert len(book["equity_curve"]) == 3
 
 
+def test_partial_exits_allocate_entry_charges_pro_rata():
+    book = PF.new_book()
+    p = PF._position("AAA", "IT", "BREAKOUT", 80, "Strong", "2026-12-01",
+                     100.0, 10, 95.0, [102.0, 103.0, 104.0], "test")
+    book["open"].append(p)
+    original_buy_charges = p["charges"]
+
+    PF._sell(book, p, 4, 102.0, "2026-12-02", "target 1")
+    first = p["exits"][0]
+    assert first["entry_charges"] == pytest.approx(original_buy_charges * 0.4, abs=0.01)
+    assert p["entry_charges_remaining"] == pytest.approx(original_buy_charges * 0.6, abs=0.01)
+    assert p["realised"] == pytest.approx(first["pnl"], abs=0.01)
+    assert book["realised"] == pytest.approx(first["pnl"], abs=0.01)
+
+    PF._sell(book, p, 6, 103.0, "2026-12-03", "final exit")
+    assert p["qty"] == 0
+    assert p["entry_charges_remaining"] == 0
+    assert p["realised"] == pytest.approx(sum(x["pnl"] for x in p["exits"]), abs=0.01)
+    assert book["realised"] == pytest.approx(p["realised"], abs=0.01)
+    assert sum(x["entry_charges"] for x in p["exits"]) == pytest.approx(original_buy_charges, abs=0.01)
+
+
 def test_gap_up_cancels_order():
     book = PF.new_book()
     d0 = base_rows()
