@@ -57,12 +57,15 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--card2)}
 .form label{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
 .form input{width:100%;margin-top:6px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px}
 .btn{background:var(--acc);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+.btn.secondary{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:wait}
+@media(max-width:640px){header{flex-wrap:wrap}#fresh{order:3;width:100%;text-align:left;margin-left:0}header h1{margin-right:auto}header .btn{font-size:12px;padding:7px 9px}}
 .heat td{text-align:center;font-size:12px;padding:5px}
 ul.tight{margin:4px 0;padding-left:18px}ul.tight li{margin:2px 0}
 </style>
 </head>
 <body>
-<header><h1>Darvas <span>Scanner</span> v2</h1><div id="fresh">Loading…</div></header>
+<header><h1>Darvas <span>Scanner</span> v2</h1><div id="fresh">Loading…</div><a class="btn" id="runScan" href="https://github.com/aniketsangodcar-crypto/darvas-scanner/actions/workflows/scan.yml" target="_blank" rel="noopener" title="Open GitHub Actions to run the scan workflow">Run scan now ↗</a><button class="btn secondary" id="reloadData" type="button">Reload data</button></header>
 <nav id="nav"></nav>
 <main id="view"><div class="empty">Loading data…</div></main>
 <script>
@@ -384,12 +387,26 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 async function get(f,d){try{const r=await fetch(`data/${f}?t=${Date.now()}`);return r.ok?await r.json():d}catch{return d}}
-(async()=>{
-  [D.latest,D.port,D.research,D.hist,D.bt]=await Promise.all([get('latest.json',{}),get('portfolio.json',null),get('research.json',{summaries:{}}),get('history.json',[]),get('backtest.json',null)]);
-  if(D.latest.version!==2){D.latest={stocks:[],counts:{},health:{},note:'Upgrading: v2 data appears after the next scan.'};}
-  $('#fresh').innerHTML=D.latest.generated_ist?`Data: ${esc(D.latest.session_date)} · refreshed ${esc(D.latest.generated_ist)} IST<br>${esc(D.latest.mode||'')}${D.latest.note?' · '+esc(D.latest.note):''}`:esc(D.latest.note||'No data yet');
-  route();
-})();
+async function loadDashboardData(){
+  const button=$('#reloadData');
+  if(button){button.disabled=true;button.textContent='Refreshing…';}
+  try{
+    [D.latest,D.port,D.research,D.hist,D.bt]=await Promise.all([
+      get('latest.json',{}),get('portfolio.json',null),get('research.json',{summaries:{}}),
+      get('history.json',[]),get('backtest.json',null)
+    ]);
+    if(D.latest.version!==2){D.latest={stocks:[],counts:{},health:{},note:'Upgrading: v2 data appears after the next scan.'};}
+    $('#fresh').innerHTML=D.latest.generated_ist?`Data: ${esc(D.latest.session_date)} · refreshed ${esc(D.latest.generated_ist)} IST<br>${esc(D.latest.mode||'')}${D.latest.note?' · '+esc(D.latest.note):''}`:esc(D.latest.note||'No data yet');
+    route();
+    if(button){button.textContent='Reload data';}
+  }catch(err){
+    if(button){button.textContent='Retry reload';}
+  }finally{
+    if(button)button.disabled=false;
+  }
+}
+$('#reloadData').addEventListener('click',loadDashboardData);
+loadDashboardData();
 </script>
 </body>
 </html>
