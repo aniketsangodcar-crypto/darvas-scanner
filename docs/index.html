@@ -524,6 +524,7 @@ async function loadDashboardData(){
   }
 }
 $('#reloadData').addEventListener('click',loadDashboardData);
+document.addEventListener('click',e=>{if(e.target.closest('#reloadDataTop'))loadDashboardData();});
 loadDashboardData();
 </script>
 </body>
