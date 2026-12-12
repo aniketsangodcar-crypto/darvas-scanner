@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import logging
 import math
+import os
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 
 import numpy as np
@@ -29,6 +31,11 @@ from .scoring import score
 from .signals import classify, prepare
 
 log = logging.getLogger("darvas.backtest")
+
+# Module-level slots for the fork-based worker pool (see `_pool_run`): set once in the
+# parent before the pool forks, so children share them via copy-on-write instead of each
+# task re-pickling the full event table / per-symbol arrays over the IPC pipe.
+_EV, _F_BY, _CAL = None, None, None
 
 
 @contextmanager
@@ -313,20 +320,73 @@ def yearly(res: dict) -> list[dict]:
     return out
 
 
+def _sim_task(kw: dict) -> dict:
+    """Worker body for the fork pool: reads ev/F_by/cal from module globals (inherited via
+    copy-on-write fork, not re-sent), runs one independent simulate(), returns its trades/equity."""
+    return simulate(_EV, _F_BY, _CAL, kw["start"], kw["end"], min_rvol=kw.get("min_rvol"),
+                    stop_mult=kw.get("stop_mult"), min_score=kw.get("min_score"), skip_regimes=kw.get("skip_regimes"))
+
+
+def _pool_run(tasks: list[dict], ev: pd.DataFrame, F_by: dict, cal: pd.DatetimeIndex) -> list[dict]:
+    """Run independent `simulate()` calls in parallel across CPU cores via `fork` (Linux only —
+    this is CI/server-side code, never the live scan). Each `simulate()` call only reads ev/F_by/cal
+    and is otherwise independent, so results are identical to running them one at a time; this just
+    uses the machine's other cores instead of leaving them idle. Falls back to a plain sequential
+    loop if forking isn't available (e.g. a non-Linux dev machine) or there's only one core."""
+    global _EV, _F_BY, _CAL
+    n = os.cpu_count() or 1
+    if n < 2 or len(tasks) < 2 or os.name != "posix":
+        return [simulate(ev, F_by, cal, t["start"], t["end"], min_rvol=t.get("min_rvol"), stop_mult=t.get("stop_mult"),
+                         min_score=t.get("min_score"), skip_regimes=t.get("skip_regimes")) for t in tasks]
+    _EV, _F_BY, _CAL = ev, F_by, cal
+    try:
+        import multiprocessing as mp
+        ctx = mp.get_context("fork")
+        with ProcessPoolExecutor(max_workers=min(n, len(tasks)), mp_context=ctx) as ex:
+            return list(ex.map(_sim_task, tasks))
+    except Exception as e:  # noqa: BLE001 — any pool failure falls back to sequential, never fatal
+        log.warning("parallel backtest pool failed (%s) — falling back to sequential", e)
+        return [simulate(ev, F_by, cal, t["start"], t["end"], min_rvol=t.get("min_rvol"), stop_mult=t.get("stop_mult"),
+                         min_score=t.get("min_score"), skip_regimes=t.get("skip_regimes")) for t in tasks]
+    finally:
+        _EV, _F_BY, _CAL = None, None, None
+
+
+def advanced_metrics(res: dict) -> dict | None:
+    """Sharpe/Sortino/Calmar/VaR/Omega from the equity curve via quantstats — purely additive,
+    reads the already-computed equity curve and never touches simulate()'s order/sizing logic."""
+    eq = pd.Series({d: v for d, v in res["equity"]}) if res.get("equity") else pd.Series(dtype=float)
+    if len(eq) < 10:
+        return None
+    try:
+        import quantstats as qs
+        r = eq.pct_change().dropna()
+        if r.std() == 0 or len(r) < 10:
+            return None
+        return {"sharpe": round(float(qs.stats.sharpe(r)), 2), "sortino": round(float(qs.stats.sortino(r)), 2),
+                "calmar": round(float(qs.stats.calmar(r)), 2), "omega": round(float(qs.stats.omega(r)), 2),
+                "var_95_pct": round(float(qs.stats.var(r)) * 100, 2), "ulcer_index": round(float(qs.stats.ulcer_index(eq)), 2)}
+    except Exception as e:  # noqa: BLE001 — never let an optional metric break the run
+        log.warning("quantstats metrics skipped: %s", e)
+        return None
+
+
 def run_all(raw, n50, n500, vix, smap, periods=(1, 3, 5)) -> dict:
     ev, F_by, regime, cal = build_signals(raw, n50, n500, vix, smap)
     end = cal[-1]
     first_ok = cal[min(len(cal) - 1, C.MIN_BARS)]
     bench = n500["Close"] if n500 is not None else n50["Close"]
     out = {"periods": {}, "events": int(len(ev)), "symbols": len(F_by)}
-    for y in periods:
-        start = max(end - pd.DateOffset(years=y), first_ok)
-        if start >= end - pd.DateOffset(months=6):
-            continue
-        res = simulate(ev, F_by, cal, start, end)
+    kept = [y for y in periods if (start := max(end - pd.DateOffset(years=y), first_ok)) < end - pd.DateOffset(months=6)]
+    starts = {y: max(end - pd.DateOffset(years=y), first_ok) for y in kept}
+    results = _pool_run([{"start": starts[y], "end": end} for y in kept], ev, F_by, cal)
+    for y, res in zip(kept, results):
         m = metrics(res, bench)
         m["requested_years"] = y
         m["full_history"] = bool(end - pd.DateOffset(years=y) >= first_ok)
+        adv = advanced_metrics(res)
+        if adv:
+            m["advanced"] = adv
         if y == max(periods) or y == periods[-1]:
             m["recent_trades"] = res["trades"][-150:]
             out["yearly"] = yearly(res)
@@ -334,15 +394,19 @@ def run_all(raw, n50, n500, vix, smap, periods=(1, 3, 5)) -> dict:
     longest = max([k for k in out["periods"]], key=lambda k: int(k[:-1]), default=None)
     if longest:
         start = pd.Timestamp(out["periods"][longest]["start"])
+        combos = [(rv, sm) for rv in (1.5, 2.0, 2.5) for sm in (1.0, 1.2, 1.5)]
+        tasks = [{"start": start, "end": end, "min_rvol": rv, "stop_mult": sm} for rv, sm in combos]
+        tasks.append({"start": start, "end": end, "skip_regimes": ["BEARISH", "STRONG BEARISH"]})
+        grid_results = _pool_run(tasks, ev, F_by, cal)
+        *grid_res, filt_res = grid_results
         grid = []
-        for rv in (1.5, 2.0, 2.5):
-            for sm in (1.0, 1.2, 1.5):
-                m = metrics(simulate(ev, F_by, cal, start, end, min_rvol=rv, stop_mult=sm), None)
-                grid.append({"min_rvol": rv, "stop_atr": sm, "trades": m["trades"], "win_rate_pct": m.get("win_rate_pct"),
-                             "profit_factor": m.get("profit_factor"), "cagr_pct": m.get("cagr_pct"),
-                             "max_drawdown_pct": m.get("max_drawdown_pct"), "default": rv == C.MIN_RVOL and sm == C.STOP_ATR_MULT})
+        for (rv, sm), res in zip(combos, grid_res):
+            m = metrics(res, None)
+            grid.append({"min_rvol": rv, "stop_atr": sm, "trades": m["trades"], "win_rate_pct": m.get("win_rate_pct"),
+                         "profit_factor": m.get("profit_factor"), "cagr_pct": m.get("cagr_pct"),
+                         "max_drawdown_pct": m.get("max_drawdown_pct"), "default": rv == C.MIN_RVOL and sm == C.STOP_ATR_MULT})
         out["sensitivity"] = grid
-        filt = metrics(simulate(ev, F_by, cal, start, end, skip_regimes=["BEARISH", "STRONG BEARISH"]), bench)
+        filt = metrics(filt_res, bench)
         out["regime_filter"] = {k: filt.get(k) for k in ("trades", "win_rate_pct", "profit_factor", "cagr_pct", "max_drawdown_pct")}
         reg_ev = ev[ev["date"] >= start].groupby("regime").size().to_dict() if len(ev) else {}
         out["signals_by_regime"] = reg_ev

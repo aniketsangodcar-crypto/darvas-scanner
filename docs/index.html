@@ -352,7 +352,8 @@ function pageBacktest(){
   <div class="grid" style="margin-top:10px">
    ${[['Trades',num(m.trades,0)],['Win rate',m.win_rate_pct!=null?num(m.win_rate_pct,1)+'%':'–'],['Profit factor',num(m.profit_factor,2)],['Expectancy / trade',pct(m.expectancy_pct,2)],
      ['Avg win',pct(m.avg_win_pct)],['Avg loss',pct(m.avg_loss_pct)],['Strategy CAGR',pct(m.cagr_pct)],['Nifty 500 CAGR',pct(bm.cagr_pct)],
-     ['Max drawdown',pct(m.max_drawdown_pct)],['Nifty 500 max DD',pct(bm.max_drawdown_pct)],['Avg holding',num(m.avg_holding_days,1)+' days'],['Streaks W / L',`${m.max_consecutive_wins??'–'} / ${m.max_consecutive_losses??'–'}`]]
+     ['Max drawdown',pct(m.max_drawdown_pct)],['Nifty 500 max DD',pct(bm.max_drawdown_pct)],['Avg holding',num(m.avg_holding_days,1)+' days'],['Streaks W / L',`${m.max_consecutive_wins??'–'} / ${m.max_consecutive_losses??'–'}`],
+     ...(m.advanced?[['Sharpe',num(m.advanced.sharpe,2)],['Sortino',num(m.advanced.sortino,2)],['Calmar',num(m.advanced.calmar,2)]]:[])]
      .map(([l,v])=>`<div class="card"><small>${l}</small><b>${v}</b></div>`).join('')}</div>
   <h3>Equity vs Nifty 500 (same starting capital)</h3><div class="chart">${lineChart([{pts:(m.equity||[]).map(x=>[x.date,x.equity])},{pts:(m.benchmark_equity||[]).map(x=>[x.date,x.equity])}],{fmt:v=>'₹'+num(v/1e5,1)+'L'})}
    <div class="legend"><span><i style="color:var(--acc)"></i>Strategy</span><span><i style="color:var(--mut)"></i>Nifty 500 buy &amp; hold</span></div></div>
