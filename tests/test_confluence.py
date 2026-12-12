@@ -91,6 +91,28 @@ def test_build_confluence_requires_all_three_engines(tmp_path):
     assert not row["TWO_OF_THREE"]["confluence"]
 
 
+def test_min_votes_2_with_darvas_required(tmp_path):
+    import json
+    d = tmp_path / "l.json"; w = tmp_path / "w.json"; f = tmp_path / "f.json"
+    d.write_text(json.dumps({"stocks": [
+        {"symbol": "DARV_DAILY", "signal": "IN_BOX"},   # darvas yes
+        {"symbol": "WAVE_DAILY", "signal": "FAILED_BREAKOUT"},  # darvas no
+    ]}))
+    w.write_text(json.dumps({"momentum": [
+        {"symbol": "WAVE_DAILY", "gate": True, "t": {"breakout": True, "rs": 90}},
+    ], "watch": []}))
+    f.write_text(json.dumps({"stocks": [
+        {"ticker": "DARV_DAILY", "shortlist_eligible": "YES", "fundamentals_approved": "YES",
+         "technicals_approved": "YES", "entry_signal": "BUY ZONE"},
+        {"ticker": "WAVE_DAILY", "shortlist_eligible": "YES", "fundamentals_approved": "YES",
+         "technicals_approved": "YES", "entry_signal": "BUY ZONE"},
+    ]}))
+    p = build_confluence(str(d), wave_url=str(w), daily_url=str(f), min_votes=2, darvas_required=True)
+    # DARV_DAILY: darvas+daily (2, darvas present) -> qualifies
+    # WAVE_DAILY: wave+daily (2) but darvas NOT approved -> excluded by darvas_required
+    assert p["watchlist_symbols"] == ["DARV_DAILY"]
+
+
 def test_build_confluence_handles_missing_source_gracefully(tmp_path):
     import json
     darvas_path = tmp_path / "latest.json"

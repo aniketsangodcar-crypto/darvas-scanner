@@ -157,9 +157,13 @@ def build_confluence(
     wave_url: str = WAVE_SCREENER_URL,
     daily_url: str = DAILY_SCANNER_URL,
     wave_mode: str = "strict",
+    min_votes: int = 3,
+    darvas_required: bool = True,
 ) -> dict[str, Any]:
-    """Returns the day's confluence payload: symbols approved by all three engines.
-    wave_mode ("strict"|"soft") controls how tight the Wave gate is — see wave_votes()."""
+    """Returns the day's confluence payload.
+    min_votes: how many of the three engines must approve (3 = strict all-three,
+    2 = any two). darvas_required: if True, the Darvas box setup must be one of
+    them (the entry engine) — a name can't qualify on Wave+Daily alone."""
     darvas_json = _load_json(darvas_latest_path) or {}
     wave_json = _load_json(wave_url) or {}
     daily_json = _load_json(daily_url) or {}
@@ -172,9 +176,8 @@ def build_confluence(
     rows = []
     for sym in sorted(all_symbols):
         d, w, f = dv.get(sym), wv.get(sym), fv.get(sym)
-        votes = {"darvas": d, "wave": w, "daily_scanner": f}
         approved_count = sum(1 for v in (d, w, f) if v and v.approved)
-        confluence = approved_count == 3
+        confluence = approved_count >= min_votes and (not darvas_required or bool(d and d.approved))
         rows.append({
             "symbol": sym,
             "confluence": confluence,
@@ -203,6 +206,8 @@ def build_confluence(
             "darvas": len(dv), "wave": len(wv), "daily_scanner": len(fv),
         },
         "wave_mode": wave_mode,
+        "min_votes": min_votes,
+        "darvas_required": darvas_required,
         "watchlist": watchlist,
         "watchlist_symbols": [r["symbol"] for r in watchlist],
         "all_rows": rows,

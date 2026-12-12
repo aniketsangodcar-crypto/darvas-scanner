@@ -20,6 +20,11 @@ on:
         type: choice
         options: [strict, soft]
         default: strict
+      min_votes:
+        description: "Engines that must agree: 3 (all) or 2 (any two, Darvas always required)"
+        type: choice
+        options: ["3", "2"]
+        default: "3"
 
 permissions:
   contents: write
@@ -51,6 +56,7 @@ jobs:
           TEST_PING: ${{ github.event.inputs.test_ping == 'true' && '1' || '0' }}
           FORCE_CONFLUENCE: ${{ github.event.inputs.force_confluence == 'true' && '1' || '0' }}
           WAVE_MODE: ${{ github.event.inputs.wave_mode || vars.WAVE_MODE || 'strict' }}
+          MIN_VOTES: ${{ github.event.inputs.min_votes || vars.MIN_VOTES || '3' }}
         run: python -m scanner.monitor
       - name: Save paper book & summary
         run: |

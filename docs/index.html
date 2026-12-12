@@ -644,7 +644,8 @@ function pageDayTrade(){
     <li>Single target +2%; box-based stop capped at 6%; no entry after 14:45; hard square-off by 15:15 — never held overnight.</li>
     <li>NIFTY/BANKNIFTY get an ATM option alert on an opening-range break when the market is confluence-positive.</li>
     <li>Paper only on ~15-min delayed data. Alerts go to Telegram. This is not advice and promises no returns.</li></ul></section>`;
-  return shell('daytrade','INTRADAY','Day Trading','Same-day confluence breakouts, paper-tracked and benchmarked honestly.',content);
+  const modeLine=cf?`<p class="editor-note">Mode: ${cf.min_votes||3}-of-3 engines${cf.darvas_required?' (Darvas required)':''} · Wave gate: ${esc(cf.wave_mode||'strict')}</p>`:'';
+  return shell('daytrade','INTRADAY','Day Trading','Same-day confluence breakouts, paper-tracked and benchmarked honestly.',modeLine+content);
 }
 const PAGES={overview:pageOverviewHigh,daytrade:pageDayTrade,pre:pagePreHigh,breakout:pageBreakoutHigh,momentum:pageMomentum,top:pageTopHigh,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
 function route(){

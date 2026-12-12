@@ -110,6 +110,14 @@ def _wave_mode() -> str:
     return "soft" if os.getenv("WAVE_MODE", "strict").lower() == "soft" else "strict"
 
 
+def _min_votes() -> int:
+    import os
+    try:
+        return max(1, min(3, int(os.getenv("MIN_VOTES", "3"))))
+    except ValueError:
+        return 3
+
+
 # ---------------- Telegram command poller ----------------
 # The bot runs on a cron, not a live server, so it answers typed commands on the
 # next monitor cycle (≤15 min, market hours). Supported: /status /today /pnl
@@ -215,7 +223,7 @@ def run() -> dict[str, Any]:
         print(f"Market closed at {now:%Y-%m-%d %H:%M IST} — nothing to do.")
         return {"ran": False}
     if not it.market_is_open(now) and force_confluence:
-        payload = conf.build_confluence(LATEST, wave_mode=_wave_mode())
+        payload = conf.build_confluence(LATEST, wave_mode=_wave_mode(), min_votes=_min_votes())
         Path(CONFLUENCE_OUT).parent.mkdir(parents=True, exist_ok=True)
         Path(CONFLUENCE_OUT).write_text(json.dumps(payload, indent=2))
         print(f"Confluence (market closed, no trading): {len(payload['watchlist'])} names "
@@ -223,7 +231,7 @@ def run() -> dict[str, Any]:
         return {"ran": False, "confluence": len(payload["watchlist"]),
                 "symbols": payload["watchlist_symbols"]}
 
-    payload = conf.build_confluence(LATEST, wave_mode=_wave_mode())
+    payload = conf.build_confluence(LATEST, wave_mode=_wave_mode(), min_votes=_min_votes())
     Path(CONFLUENCE_OUT).parent.mkdir(parents=True, exist_ok=True)
     Path(CONFLUENCE_OUT).write_text(json.dumps(payload, indent=2))
     watch = payload["watchlist"]
