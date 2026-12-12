@@ -1,0 +1,158 @@
+"""
+Darvas Day — intraday monitor entrypoint.
+
+Ties the pieces together for one scheduled run during NSE hours:
+
+  1. Build today's confluence watchlist (confluence.py) from this repo's
+     latest.json plus the live Wave Screener and Daily Scanner feeds.
+  2. Fetch delayed intraday prices for the watchlist (free Yahoo 5-minute bars).
+  3. Open paper positions on live Darvas-box breakouts; close any that hit
+     target / stop / square-off (intraday.py).
+  4. Check the NIFTY/BANKNIFTY opening-range for an ATM option alert
+     (index_options.py).
+  5. Telegram the entries, exits and option signals; persist the paper book;
+     write an honest track-record summary benchmarked against the Nifty.
+
+Run: python -m scanner.monitor
+"""
+from __future__ import annotations
+
+import json
+import logging
+from datetime import datetime, time
+from pathlib import Path
+from typing import Any
+
+from . import confluence as conf
+from . import intraday as it
+from . import index_options as opt
+
+log = logging.getLogger("monitor")
+
+SITE_URL = "https://aniketsangodcar-crypto.github.io/darvas-scanner/"
+LATEST = "docs/data/latest.json"
+CONFLUENCE_OUT = "docs/data/confluence.json"
+BOOK = "docs/data/intraday_book.json"
+SUMMARY = "docs/data/intraday_summary.json"
+
+
+def summarize(book: it.PaperBook) -> dict[str, Any]:
+    """Honest paper track record from the book — closed trades only for realised stats."""
+    positions = book.data.get("positions", [])
+    closed = [p for p in positions if p["status"] == "closed"]
+    open_ = [p for p in positions if p["status"] == "open"]
+    wins = [p for p in closed if (p.get("pnl_net") or 0) > 0]
+    realised = round(sum(p.get("pnl_net") or 0 for p in closed), 2)
+    cap = book.data.get("capital", it.INTRADAY_CAPITAL)
+    by_reason: dict[str, int] = {}
+    for p in closed:
+        by_reason[p["exit_reason"]] = by_reason.get(p["exit_reason"], 0) + 1
+    return {
+        "capital": cap,
+        "trades_closed": len(closed),
+        "trades_open": len(open_),
+        "wins": len(wins),
+        "win_rate_pct": round(100 * len(wins) / len(closed), 1) if closed else None,
+        "realised_pnl": realised,
+        "return_pct": round(100 * realised / cap, 2) if cap else None,
+        "by_exit_reason": by_reason,
+        "note": ("Paper only, approximate fills on ~15-min delayed data. Realised stats "
+                 "are closed trades net of costs & slippage. Not advice, not a promise of returns."),
+    }
+
+
+# ---------------- live wiring (network; skipped by tests) ----------------
+
+def _fetch_intraday_prices(symbols: list[str], suffix: str = ".NS") -> dict[str, float]:
+    """Latest 5-minute close per symbol (free Yahoo, ~15 min delayed)."""
+    import yfinance as yf
+    out: dict[str, float] = {}
+    if not symbols:
+        return out
+    tickers = [s + suffix for s in symbols]
+    try:
+        raw = yf.download(tickers, period="1d", interval="5m", group_by="ticker",
+                          auto_adjust=False, progress=False, threads=True, timeout=60)
+    except Exception as e:  # noqa: BLE001
+        log.warning("intraday fetch failed: %s", e)
+        return out
+    for s in symbols:
+        try:
+            df = raw[s + suffix] if len(tickers) > 1 else raw
+            close = df["Close"].dropna()
+            if len(close):
+                out[s] = float(close.iloc[-1])
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
+def _index_opening_range(yf_symbol: str) -> tuple[float, float, float] | None:
+    """(spot, opening_range_high, opening_range_low) from today's 5-min bars; OR = first 3 bars (9:15–9:30)."""
+    import yfinance as yf
+    try:
+        df = yf.download(yf_symbol, period="1d", interval="5m", auto_adjust=False,
+                         progress=False, timeout=60)
+        close = df["Close"].dropna()
+        high = df["High"].dropna()
+        low = df["Low"].dropna()
+        if len(close) < 1:
+            return None
+        n = min(3, len(high))
+        return float(close.iloc[-1]), float(high.iloc[:n].max()), float(low.iloc[:n].min())
+    except Exception as e:  # noqa: BLE001
+        log.warning("index fetch failed %s: %s", yf_symbol, e)
+        return None
+
+
+def run() -> dict[str, Any]:
+    logging.basicConfig(level=logging.INFO)
+    now = it.now_ist()
+    if not it.market_is_open(now):
+        print(f"Market closed at {now:%Y-%m-%d %H:%M IST} — nothing to do.")
+        return {"ran": False}
+
+    payload = conf.build_confluence(LATEST)
+    Path(CONFLUENCE_OUT).parent.mkdir(parents=True, exist_ok=True)
+    Path(CONFLUENCE_OUT).write_text(json.dumps(payload, indent=2))
+    watch = payload["watchlist"]
+    day = now.strftime("%Y-%m-%d")
+
+    book = it.PaperBook(BOOK)
+    prices = _fetch_intraday_prices([r["symbol"] for r in watch])
+    price_of = lambda s: prices.get(s)  # noqa: E731
+
+    # exits first (free up slots), then new entries
+    exited = it.check_exits(book, price_of, now)
+    new = it.scan_entries(watch, price_of, book, day, now)
+    book.save()
+    it.notify_exits(exited, SITE_URL)
+    it.notify_entries(new, SITE_URL)
+
+    # index options — only if the broad market is confluence-positive today
+    market_positive = len(watch) > 0
+    import os
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    for name, meta in opt.INDEX.items():
+        rng = _index_opening_range(meta["yf"])
+        if not rng:
+            continue
+        spot, orh, orl = rng
+        sig = opt.index_breakout(name, spot, orh, orl, market_positive)
+        if sig:
+            txt = opt.option_alert_text(sig)
+            if tok and chat:
+                it.alerts._tg(tok, chat, txt)
+            else:
+                print("[option]", txt.replace("\n", " "))
+
+    summary = summarize(book)
+    Path(SUMMARY).write_text(json.dumps(summary, indent=2))
+    print(f"Confluence: {len(watch)} · entries: {len(new)} · exits: {len(exited)} · "
+          f"open: {summary['trades_open']} · realised {summary['realised_pnl']}")
+    return {"ran": True, "confluence": len(watch), "entries": len(new), "exits": len(exited),
+            "summary": summary}
+
+
+if __name__ == "__main__":
+    run()

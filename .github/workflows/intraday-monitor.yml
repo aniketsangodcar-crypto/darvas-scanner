@@ -1,0 +1,51 @@
+name: Darvas Day intraday monitor
+
+on:
+  schedule:
+    # Every 15 min during NSE hours. Times are UTC; IST = UTC + 5:30, Mon–Fri.
+    # 04:00–10:00 UTC ≈ 09:30–15:30 IST. The monitor itself re-checks market hours.
+    - cron: "*/15 4-10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: darvas-intraday
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run intraday monitor
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m scanner.monitor
+      - name: Save paper book & summary
+        run: |
+          git config user.name "darvas-bot"
+          git config user.email "darvas-bot@users.noreply.github.com"
+          git add docs/data/intraday_book.json docs/data/intraday_summary.json docs/data/confluence.json 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "intraday $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M IST')"
+          git pull --rebase --autostash && git push
+      - name: Package dashboard
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publish dashboard
+        id: deploy
+        uses: actions/deploy-pages@v4
