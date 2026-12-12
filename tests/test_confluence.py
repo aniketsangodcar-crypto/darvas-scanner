@@ -20,6 +20,17 @@ def test_darvas_approves_in_box_and_retest_not_failed():
     assert not v["E"].approved
 
 
+def test_wave_soft_mode_accepts_uptrend_watch():
+    wave = {
+        "momentum": [{"symbol": "X", "gate": True, "t": {"breakout": True, "rs": 95}}],
+        "watch": [{"symbol": "W", "gate": True, "t": {"breakout": False, "trend_ok": True, "rs": 85}}],
+    }
+    strict = wave_votes(wave, mode="strict")
+    soft = wave_votes(wave, mode="soft")
+    assert strict["X"].approved and not strict["W"].approved
+    assert soft["X"].approved and soft["W"].approved  # soft lets the uptrend watch name through
+
+
 def test_wave_only_momentum_bucket_with_breakout_counts():
     wave = {
         "momentum": [

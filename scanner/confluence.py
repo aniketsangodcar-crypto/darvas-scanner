@@ -95,7 +95,10 @@ def darvas_votes(latest_json: dict[str, Any]) -> dict[str, EngineVote]:
     return votes
 
 
-def wave_votes(wave_json: dict[str, Any]) -> dict[str, EngineVote]:
+def wave_votes(wave_json: dict[str, Any], mode: str = "strict") -> dict[str, EngineVote]:
+    """mode="strict": Wave approves only a live breakout-on-volume (momentum bucket).
+    mode="soft": Wave also approves quality names in an uptrend awaiting breakout
+    (watch bucket) — looser, fires more often. Both still require the Buffett gate."""
     votes: dict[str, EngineVote] = {}
     for bucket in ("momentum", "watch"):
         for s in wave_json.get(bucket, []) or []:
@@ -104,11 +107,13 @@ def wave_votes(wave_json: dict[str, Any]) -> dict[str, EngineVote]:
                 continue
             t = s.get("t", {}) or {}
             gate_ok = bool(s.get("gate"))
-            # "momentum" bucket = already broken out on volume; "watch" = in an
-            # uptrend awaiting breakout. Only the momentum bucket (live BUY)
-            # counts as approved for a same-day confluence watchlist.
-            approved = gate_ok and bucket == "momentum" and bool(t.get("breakout"))
-            # Keep the strongest vote if a symbol somehow appears in both lists.
+            if mode == "soft":
+                # quality + genuine uptrend; a live breakout not required
+                approved = gate_ok and (bool(t.get("breakout")) or bool(t.get("trend_ok")))
+            else:
+                # strict: only the momentum bucket with a live breakout on volume
+                approved = gate_ok and bucket == "momentum" and bool(t.get("breakout"))
+            # Keep the strongest vote if a symbol appears in both lists.
             if sym in votes and votes[sym].approved and not approved:
                 continue
             votes[sym] = EngineVote(
@@ -116,7 +121,8 @@ def wave_votes(wave_json: dict[str, Any]) -> dict[str, EngineVote]:
                 approved=approved,
                 signal=s.get("signal", ""),
                 score=t.get("rs"),
-                detail={"gate": gate_ok, "trend_ok": t.get("trend_ok"), "rs": t.get("rs")},
+                detail={"gate": gate_ok, "trend_ok": t.get("trend_ok"),
+                        "breakout": t.get("breakout"), "rs": t.get("rs"), "mode": mode},
             )
     return votes
 
@@ -150,14 +156,16 @@ def build_confluence(
     darvas_latest_path: str,
     wave_url: str = WAVE_SCREENER_URL,
     daily_url: str = DAILY_SCANNER_URL,
+    wave_mode: str = "strict",
 ) -> dict[str, Any]:
-    """Returns the day's confluence payload: symbols approved by all three engines."""
+    """Returns the day's confluence payload: symbols approved by all three engines.
+    wave_mode ("strict"|"soft") controls how tight the Wave gate is — see wave_votes()."""
     darvas_json = _load_json(darvas_latest_path) or {}
     wave_json = _load_json(wave_url) or {}
     daily_json = _load_json(daily_url) or {}
 
     dv = darvas_votes(darvas_json)
-    wv = wave_votes(wave_json)
+    wv = wave_votes(wave_json, mode=wave_mode)
     fv = daily_scanner_votes(daily_json)
 
     all_symbols = set(dv) | set(wv) | set(fv)
@@ -194,6 +202,7 @@ def build_confluence(
         "universe_sizes": {
             "darvas": len(dv), "wave": len(wv), "daily_scanner": len(fv),
         },
+        "wave_mode": wave_mode,
         "watchlist": watchlist,
         "watchlist_symbols": [r["symbol"] for r in watchlist],
         "all_rows": rows,

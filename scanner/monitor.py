@@ -105,6 +105,77 @@ def _index_opening_range(yf_symbol: str) -> tuple[float, float, float] | None:
         return None
 
 
+def _wave_mode() -> str:
+    import os
+    return "soft" if os.getenv("WAVE_MODE", "strict").lower() == "soft" else "strict"
+
+
+# ---------------- Telegram command poller ----------------
+# The bot runs on a cron, not a live server, so it answers typed commands on the
+# next monitor cycle (≤15 min, market hours). Supported: /status /today /pnl
+# /positions /help. Offset is stored in the paper book so each update is handled once.
+
+def _reply_for(cmd: str, book: "it.PaperBook") -> str | None:
+    cmd = cmd.lower().lstrip("/").split("@")[0].strip()
+    sm = summarize(book)
+    conf_path = Path(CONFLUENCE_OUT)
+    watch = []
+    if conf_path.exists():
+        try:
+            watch = json.loads(conf_path.read_text()).get("watchlist_symbols", [])
+        except Exception:  # noqa: BLE001
+            watch = []
+    if cmd in ("start", "help"):
+        return ("<b>Darvas Day</b> — paper intraday bot.\n"
+                "/today — confluence watchlist\n/status — market & open trades\n"
+                "/positions — open paper trades\n/pnl — track record\n"
+                "Replies land on the next cycle (≤15 min, market hours). Paper only, not advice.")
+    if cmd == "today":
+        return f"🔎 <b>Confluence today</b> ({len(watch)}): " + (", ".join(watch) if watch else "none — strict by design.")
+    if cmd == "status":
+        opn = book.open_positions()
+        mkt = "open" if it.market_is_open() else "closed"
+        return (f"Market {mkt}. Watchlist {len(watch)}, open paper trades {len(opn)}.\n"
+                + ("\n".join(f"• {p['symbol']} entry {p['entry']} → tgt {p['target']} / stop {p['stop']}" for p in opn) or "No open positions."))
+    if cmd == "positions":
+        opn = book.open_positions()
+        return "\n".join(f"• {p['symbol']} entry {p['entry']} tgt {p['target']} stop {p['stop']} qty {p['qty']}" for p in opn) or "No open paper positions."
+    if cmd == "pnl":
+        return (f"📊 Paper track record\nClosed {sm['trades_closed']} · win {sm['win_rate_pct'] or '–'}% · "
+                f"realised ₹{sm['realised_pnl']} ({sm['return_pct'] or 0}%)\nOpen {sm['trades_open']}. Net of costs. Not advice.")
+    return None
+
+
+def poll_commands(book: "it.PaperBook") -> int:
+    """Answer any pending Telegram commands since the last cycle. Returns count handled."""
+    import os
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    if not (tok and chat):
+        return 0
+    import requests
+    offset = book.data.get("tg_offset", 0)
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{tok}/getUpdates",
+                         params={"offset": offset + 1, "timeout": 0, "allowed_updates": '["message"]'}, timeout=20)
+        updates = r.json().get("result", []) if r.ok else []
+    except Exception as e:  # noqa: BLE001
+        log.warning("getUpdates failed: %s", e)
+        return 0
+    handled = 0
+    for u in updates:
+        book.data["tg_offset"] = u["update_id"]
+        msg = u.get("message") or {}
+        text = (msg.get("text") or "").strip()
+        from_chat = str((msg.get("chat") or {}).get("id"))
+        if not text.startswith("/") or from_chat != str(chat):
+            continue  # only answer our own chat's commands
+        reply = _reply_for(text, book)
+        if reply:
+            it.alerts._tg(tok, chat, reply)
+            handled += 1
+    return handled
+
+
 def send_test_ping() -> bool:
     """Send a one-off 'setup works' message to Telegram, so delivery can be verified
     any time (e.g. on a weekend). Returns True if the API call succeeded."""
@@ -113,9 +184,21 @@ def send_test_ping() -> bool:
     if not (tok and chat):
         print("Telegram not configured — set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.")
         return False
+    # register the command menu (shows in the bot's "/" button)
+    try:
+        import requests
+        requests.post(f"https://api.telegram.org/bot{tok}/setMyCommands", json={"commands": [
+            {"command": "today", "description": "Today's confluence watchlist"},
+            {"command": "status", "description": "Market & open paper trades"},
+            {"command": "positions", "description": "Open paper positions"},
+            {"command": "pnl", "description": "Paper track record"},
+            {"command": "help", "description": "What this bot does"},
+        ]}, timeout=15)
+    except Exception as e:  # noqa: BLE001
+        log.warning("setMyCommands failed: %s", e)
     msg = ("✅ <b>Darvas Day connected</b>\n"
-           "This is a test ping. When the market is open you'll get paper BUY/CLOSE "
-           "alerts here on confluence breakouts. Paper only — not advice.")
+           "Commands: /today /status /positions /pnl /help (answered on the next cycle, "
+           "≤15 min during market hours).\nPaper only — not advice.")
     ok = it.alerts._tg(tok, chat, msg)
     print("Test ping sent." if ok else "Test ping failed — check the token and chat ID.")
     return ok
@@ -132,7 +215,7 @@ def run() -> dict[str, Any]:
         print(f"Market closed at {now:%Y-%m-%d %H:%M IST} — nothing to do.")
         return {"ran": False}
     if not it.market_is_open(now) and force_confluence:
-        payload = conf.build_confluence(LATEST)
+        payload = conf.build_confluence(LATEST, wave_mode=_wave_mode())
         Path(CONFLUENCE_OUT).parent.mkdir(parents=True, exist_ok=True)
         Path(CONFLUENCE_OUT).write_text(json.dumps(payload, indent=2))
         print(f"Confluence (market closed, no trading): {len(payload['watchlist'])} names "
@@ -140,13 +223,14 @@ def run() -> dict[str, Any]:
         return {"ran": False, "confluence": len(payload["watchlist"]),
                 "symbols": payload["watchlist_symbols"]}
 
-    payload = conf.build_confluence(LATEST)
+    payload = conf.build_confluence(LATEST, wave_mode=_wave_mode())
     Path(CONFLUENCE_OUT).parent.mkdir(parents=True, exist_ok=True)
     Path(CONFLUENCE_OUT).write_text(json.dumps(payload, indent=2))
     watch = payload["watchlist"]
     day = now.strftime("%Y-%m-%d")
 
     book = it.PaperBook(BOOK)
+    poll_commands(book)  # answer any typed Telegram commands from the last cycle
     prices = _fetch_intraday_prices([r["symbol"] for r in watch])
     price_of = lambda s: prices.get(s)  # noqa: E731
 
