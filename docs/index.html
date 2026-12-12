@@ -197,7 +197,7 @@ const sh=v=>v==null?'–':v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed
 const SIG={PRE_BREAKOUT:'Pre-breakout',BREAKOUT:'Breakout',WEAK_BREAKOUT:'Weak breakout',FAILED_BREAKOUT:'Failed',RETEST:'Retest',CONTINUATION:'Continuation',MOMENTUM:'Momentum',IN_BOX:'In box'};
 const sigPill=s=>`<span class="pill S-${s}">${SIG[s]||s}</span>`;
 const gradePill=g=>`<span class="pill G-${g}">${g}</span>`;
-let D={latest:{},port:null,research:{summaries:{}},hist:[],bt:null,conf:null,day:null};
+let D={latest:{},port:null,research:{summaries:{}},hist:[],bt:null,conf:null,day:null,watch:null};
 const SETTINGS_DEF={capital:1000000,risk:1,exposure:100,maxpos:8};
 function settings(){try{return {...SETTINGS_DEF,...JSON.parse(localStorage.getItem('darvas_settings')||'{}')}}catch{return {...SETTINGS_DEF}}}
 function size(entry,stop){const S=settings();const per=entry-stop;if(!(per>0))return{qty:0,cap:0,risk:0};
@@ -520,7 +520,7 @@ document.addEventListener('click',e=>{if(e.target.id!=='s_save')return;const v=k
 
 /* ---------------- router ---------------- */
 /* ---------------- shared "editor" shell: sidebar + topbar used by every ported page ---------------- */
-const SHELL_NAV=[['daytrade','◈','Day Trading'],['overview','◫','Market Pulse'],['breakout','↗','Darvas Breakouts'],['backtest','⌁','Evidence & Backtest']];
+const SHELL_NAV=[['watch','◈','Watchlist'],['overview','◫','Market Pulse'],['backtest','⌁','Evidence & Backtest']];
 function shell(active,eyebrow,title,subtitle,contentHtml){
   const nav=SHELL_NAV.map(([k,ic,lbl])=>`<a class="${active===k?'active':''}" href="#/${k}">${ic} &nbsp; ${esc(lbl)}</a>`).join('');
   return `<div class="editor-shell"><aside class="editor-sidebar"><div class="editor-brand"><span>↗</span><b>Darvas Scanner</b><small>NSE research &amp; signals</small></div>
@@ -645,10 +645,41 @@ function pageDayTrade(){
   const modeLine=cf?`<p class="editor-note">Mode: ${cf.min_votes||3}-of-3 engines${cf.darvas_required?' (Darvas required)':''} · Wave gate: ${esc(cf.wave_mode||'strict')}</p>`:'';
   return shell('daytrade','INTRADAY','Day Trading','Same-day confluence breakouts, paper-tracked and benchmarked honestly.',modeLine+content);
 }
-const PAGES={overview:pageOverviewHigh,daytrade:pageDayTrade,pre:pagePreHigh,breakout:pageBreakoutHigh,momentum:pageMomentum,top:pageTopHigh,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
+function pageWatch(){
+  const w=D.watch;
+  if(!w){
+    return shell('watch','DAILY','Watchlist','One list: Darvas, NSE Scanner and Wave all agree — then a daily AI news check.',
+      `<div class="empty card">No watchlist yet. It builds each trading morning (~08:45 IST): the three screeners must all agree on a name, then an AI reads the day's news on each and marks it KEEP, WATCH or EXIT.</div>`);
+  }
+  const vchip=v=>{const c={KEEP:'#087d5b',WATCH:'#b87916',EXIT:'#b65343','—':'#8a8a8a'}[v]||'#8a8a8a';
+    return `<span style="display:inline-block;padding:2px 10px;border-radius:999px;background:${c};color:#fff;font-size:12px;font-weight:600">${esc(v)}</span>`;};
+  const mood=w.market_mood?`<p class="editor-note">Market: ${esc(w.market_mood)}</p>`:'';
+  const head=kpiStrip([
+    ['Names today',w.count,'#267da5'],
+    ['KEEP',w.names.filter(n=>n.verdict==='KEEP').length,'#087d5b'],
+    ['WATCH',w.names.filter(n=>n.verdict==='WATCH').length,'#b87916'],
+    ['EXIT',w.names.filter(n=>n.verdict==='EXIT').length,'#b65343'],
+  ]);
+  const cards=w.count?w.names.map(n=>`
+    <article class="editor-panel" style="margin-top:10px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <b style="font-size:17px;cursor:pointer" data-sym="${esc(n.symbol)}">${esc(n.symbol)}</b>
+        ${vchip(n.verdict)}
+        ${n.box_top!=null?`<span class="small mut">box top ₹${num(n.box_top,1)}</span>`:''}
+      </div>
+      ${n.one_line?`<p style="margin:6px 0 2px">${esc(n.one_line)}</p>`:''}
+      ${n.reason?`<p class="small mut" style="margin:0">${esc(n.reason)}</p>`:''}
+      ${(n.news&&n.news.length)?`<ul class="tight small" style="margin-top:8px">${n.news.map(h=>`<li><a href="${esc(h.link||'#')}" target="_blank" rel="noopener">${esc(h.title)}</a> <span class="mut">${esc(h.date||'')}</span></li>`).join('')}</ul>`:'<p class="small mut">No recent news.</p>'}
+    </article>`).join(''):
+    `<div class="empty card">No name cleared all three screeners today. That's normal — strict confluence is rare. Nothing to trade is a valid answer.</div>`;
+  const content=mood+head+cards+
+    `<p class="editor-note" style="margin-top:14px">Updated ${esc(w.generated||'')} · AI ${w.ai_on?'on':'off'}. ${esc(w.note||'')}</p>`;
+  return shell('watch','DAILY','Watchlist','One list: Darvas, NSE Scanner and Wave all agree — then a daily AI news check.',content);
+}
+const PAGES={watch:pageWatch,overview:pageOverviewHigh,daytrade:pageDayTrade,pre:pagePreHigh,breakout:pageBreakoutHigh,momentum:pageMomentum,top:pageTopHigh,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
 function route(){
   const h=location.hash.replace(/^#\/?/,'');let[pg,arg]=h.split('/');
-  if(!PAGES[pg]&&pg!=='stock'){if(pg&&/^[A-Z0-9&_.-]+$/.test(pg)){arg=pg;pg='stock';}else pg='overview';}   // v1 links (#SYMBOL) still work
+  if(!PAGES[pg]&&pg!=='stock'){if(pg&&/^[A-Z0-9&_.-]+$/.test(pg)){arg=pg;pg='stock';}else pg='watch';}   // v1 links (#SYMBOL) still work; default = Watchlist
   nav(pg);lastRender=()=>{$('#view').innerHTML=pg==='stock'?pageStock(arg&&decodeURIComponent(arg)):PAGES[pg]();};lastRender();
   window.scrollTo(0,0);
 }
@@ -658,10 +689,10 @@ async function loadDashboardData(){
   const button=$('#reloadData');
   if(button){button.disabled=true;button.textContent='Refreshing…';}
   try{
-    [D.latest,D.port,D.research,D.hist,D.bt,D.conf,D.day]=await Promise.all([
+    [D.latest,D.port,D.research,D.hist,D.bt,D.conf,D.day,D.watch]=await Promise.all([
       get('latest.json',{}),get('portfolio.json',null),get('research.json',{summaries:{}}),
       get('history.json',[]),get('backtest.json',null),
-      get('confluence.json',null),get('intraday_summary.json',null)
+      get('confluence.json',null),get('intraday_summary.json',null),get('watchlist.json',null)
     ]);
     if(D.latest.version!==2){D.latest={stocks:[],counts:{},health:{},note:'Upgrading: v2 data appears after the next scan.'};}
     $('#fresh').innerHTML=D.latest.generated_ist?`Data: ${esc(D.latest.session_date)} · refreshed ${esc(D.latest.generated_ist)} IST<br>${esc(D.latest.mode||'')}${D.latest.note?' · '+esc(D.latest.note):''}`:esc(D.latest.note||'No data yet');

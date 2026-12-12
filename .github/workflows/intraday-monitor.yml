@@ -1,10 +1,10 @@
 name: Darvas Day intraday monitor
 
 on:
-  schedule:
-    # Every 15 min during NSE hours. Times are UTC; IST = UTC + 5:30, Mon–Fri.
-    # 04:00–10:00 UTC ≈ 09:30–15:30 IST. The monitor itself re-checks market hours.
-    - cron: "*/15 4-10 * * 1-5"
+  # Scheduled intraday trading is OFF — the project now runs as a simple daily
+  # AI-checked watchlist (see daily-watchlist.yml). This workflow stays available
+  # for manual runs only (paper trading experiments). Re-enable the cron to go
+  # back to live intraday paper trading.
   workflow_dispatch:
     inputs:
       test_ping:

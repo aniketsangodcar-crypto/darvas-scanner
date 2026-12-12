@@ -1,0 +1,49 @@
+name: Daily AI watchlist
+
+on:
+  schedule:
+    # Once each trading morning. 03:15 UTC ≈ 08:45 IST, Mon–Fri (pre-market).
+    - cron: "15 3 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: darvas-pages
+  cancel-in-progress: false
+
+jobs:
+  watchlist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build confluence + AI news check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m scanner.ai_watch
+      - name: Save watchlist
+        run: |
+          git config user.name "darvas-bot"
+          git config user.email "darvas-bot@users.noreply.github.com"
+          git add docs/data || true
+          git diff --staged --quiet || git commit -m "watchlist $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M IST')"
+          git pull --rebase --autostash && git push
+      - name: Package dashboard
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Publish dashboard
+        id: deploy
+        uses: actions/deploy-pages@v4
