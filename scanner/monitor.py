@@ -127,9 +127,18 @@ def run() -> dict[str, Any]:
     if os.getenv("TEST_PING") == "1":
         return {"ran": False, "test_ping": send_test_ping()}
     now = it.now_ist()
-    if not it.market_is_open(now):
+    force_confluence = os.getenv("FORCE_CONFLUENCE") == "1"
+    if not it.market_is_open(now) and not force_confluence:
         print(f"Market closed at {now:%Y-%m-%d %H:%M IST} — nothing to do.")
         return {"ran": False}
+    if not it.market_is_open(now) and force_confluence:
+        payload = conf.build_confluence(LATEST)
+        Path(CONFLUENCE_OUT).parent.mkdir(parents=True, exist_ok=True)
+        Path(CONFLUENCE_OUT).write_text(json.dumps(payload, indent=2))
+        print(f"Confluence (market closed, no trading): {len(payload['watchlist'])} names "
+              f"-> {payload['watchlist_symbols']}")
+        return {"ran": False, "confluence": len(payload["watchlist"]),
+                "symbols": payload["watchlist_symbols"]}
 
     payload = conf.build_confluence(LATEST)
     Path(CONFLUENCE_OUT).parent.mkdir(parents=True, exist_ok=True)

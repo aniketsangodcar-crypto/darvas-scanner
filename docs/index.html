@@ -197,7 +197,7 @@ const sh=v=>v==null?'–':v>=1e7?(v/1e7).toFixed(2)+' Cr':v>=1e5?(v/1e5).toFixed
 const SIG={PRE_BREAKOUT:'Pre-breakout',BREAKOUT:'Breakout',WEAK_BREAKOUT:'Weak breakout',FAILED_BREAKOUT:'Failed',RETEST:'Retest',CONTINUATION:'Continuation',MOMENTUM:'Momentum',IN_BOX:'In box'};
 const sigPill=s=>`<span class="pill S-${s}">${SIG[s]||s}</span>`;
 const gradePill=g=>`<span class="pill G-${g}">${g}</span>`;
-let D={latest:{},port:null,research:{summaries:{}},hist:[],bt:null};
+let D={latest:{},port:null,research:{summaries:{}},hist:[],bt:null,conf:null,day:null};
 const SETTINGS_DEF={capital:1000000,risk:1,exposure:100,maxpos:8};
 function settings(){try{return {...SETTINGS_DEF,...JSON.parse(localStorage.getItem('darvas_settings')||'{}')}}catch{return {...SETTINGS_DEF}}}
 function size(entry,stop){const S=settings();const per=entry-stop;if(!(per>0))return{qty:0,cap:0,risk:0};
@@ -520,7 +520,7 @@ document.addEventListener('click',e=>{if(e.target.id!=='s_save')return;const v=k
 
 /* ---------------- router ---------------- */
 /* ---------------- shared "editor" shell: sidebar + topbar used by every ported page ---------------- */
-const SHELL_NAV=[['overview','◫','Market Pulse'],['momentum','⌁','Momentum Rankings'],['breakout','↗','Darvas Breakouts'],
+const SHELL_NAV=[['overview','◫','Market Pulse'],['daytrade','◈','Day Trading'],['momentum','⌁','Momentum Rankings'],['breakout','↗','Darvas Breakouts'],
  ['pre','◎','Pre-Breakout Watchlist'],['sectors','▥','Sector Rotation'],['top','⌖','Trade Planner'],
  ['portfolio','▤','Paper Portfolio'],['backtest','⌁','Backtesting & Analytics']];
 function shell(active,eyebrow,title,subtitle,contentHtml){
@@ -610,7 +610,43 @@ function pageTopHigh(){
   return shell('top','RANKED','Trade Planner','Every eligible setup ranked by score, with the top 3 highlighted.',content);
 }
 
-const PAGES={overview:pageOverviewHigh,pre:pagePreHigh,breakout:pageBreakoutHigh,momentum:pageMomentum,top:pageTopHigh,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
+function pageDayTrade(){
+  const cf=D.conf,sm=D.day;
+  if(!cf&&!sm){
+    return shell('daytrade','INTRADAY','Day Trading','Confluence watchlist and the live paper track record.',
+      `<div class="empty card">No Day Trading data yet. It appears after the intraday monitor runs during market hours (or a manual "force confluence" run). Each stock here is approved the same day by all three engines — Darvas, Wave and Daily Scanner — then traded on a live box breakout with a +2% target and a same-day square-off.</div>`);
+  }
+  const wl=(cf&&cf.watchlist)||[];
+  const kpis=kpiStrip([
+    ['Confluence names',wl.length,'#087d5b'],
+    ['Open paper trades',sm?sm.trades_open:0,'#267da5'],
+    ['Closed trades',sm?sm.trades_closed:0,'#7963a8'],
+    ['Win rate %',sm&&sm.win_rate_pct!=null?sm.win_rate_pct:'–','#b87916'],
+    ['Realised P&L',sm&&sm.realised_pnl!=null?'₹'+num(sm.realised_pnl,0):'–',(sm&&(sm.realised_pnl||0)>=0)?'#087d5b':'#b65343'],
+  ]);
+  const wlRows=wl.length?wl.map(r=>{
+    const d=(r.darvas&&r.darvas.detail)||{};const pl=d.plan||{};
+    return `<tr data-sym="${esc(r.symbol)}"><td><b>${esc(r.symbol)}</b></td>
+      <td>${esc((r.darvas&&r.darvas.signal)||'–')}</td>
+      <td>${d.box_top!=null?'₹'+num(d.box_top,1):'–'}</td>
+      <td>${pl.entry!=null?'₹'+num(pl.entry,1):'–'}</td>
+      <td>${pl.stop!=null?'₹'+num(pl.stop,1):'–'}</td>
+      <td class="small">RS ${(r.wave&&r.wave.score)||'–'} · conv ${(r.daily_scanner&&r.daily_scanner.score)||'–'}</td></tr>`;
+  }).join(''):'<tr><td colspan=6 class="empty">No stock cleared all three engines today. That is normal — confluence is deliberately strict.</td></tr>';
+  const content=kpis+
+  `<section class="editor-panel"><div class="editor-panel-head"><div><h2>Today's confluence watchlist</h2>
+    <p>Only stocks approved the same day by Darvas Scanner, Wave Screener and Daily Scanner. The live box breakout on one of these is the actual entry trigger — alerted on Telegram, traded on paper.</p></div></div>
+    <div class="wrap"><table><thead><tr><th>Stock</th><th>Darvas signal</th><th>Box top</th><th>Trigger</th><th>Stop</th><th>Confirmation</th></tr></thead><tbody>${wlRows}</tbody></table></div></section>
+  <section class="editor-panel" style="margin-top:12px"><h2>Paper track record</h2>
+    ${sm?`<div class="small">Starting capital ₹${num(sm.capital,0)} · ${sm.trades_closed} closed · win rate ${sm.win_rate_pct!=null?sm.win_rate_pct+'%':'–'} · realised ₹${num(sm.realised_pnl,0)} (${sm.return_pct!=null?sm.return_pct+'%':'–'}) · exits: ${Object.entries(sm.by_exit_reason||{}).map(([k,v])=>k+' '+v).join(' · ')||'none yet'}<br>${esc(sm.note||'')}</div>`:'<div class="empty">No trades logged yet.</div>'}</section>
+  <section class="editor-panel" style="margin-top:12px"><h2>How this works</h2>
+    <ul class="tight small"><li>Buy only on a live box breakout of a confluence name; one shot per stock per day.</li>
+    <li>Single target +2%; box-based stop capped at 6%; no entry after 14:45; hard square-off by 15:15 — never held overnight.</li>
+    <li>NIFTY/BANKNIFTY get an ATM option alert on an opening-range break when the market is confluence-positive.</li>
+    <li>Paper only on ~15-min delayed data. Alerts go to Telegram. This is not advice and promises no returns.</li></ul></section>`;
+  return shell('daytrade','INTRADAY','Day Trading','Same-day confluence breakouts, paper-tracked and benchmarked honestly.',content);
+}
+const PAGES={overview:pageOverviewHigh,daytrade:pageDayTrade,pre:pagePreHigh,breakout:pageBreakoutHigh,momentum:pageMomentum,top:pageTopHigh,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
 function route(){
   const h=location.hash.replace(/^#\/?/,'');let[pg,arg]=h.split('/');
   if(!PAGES[pg]&&pg!=='stock'){if(pg&&/^[A-Z0-9&_.-]+$/.test(pg)){arg=pg;pg='stock';}else pg='overview';}   // v1 links (#SYMBOL) still work
@@ -623,9 +659,10 @@ async function loadDashboardData(){
   const button=$('#reloadData');
   if(button){button.disabled=true;button.textContent='Refreshing…';}
   try{
-    [D.latest,D.port,D.research,D.hist,D.bt]=await Promise.all([
+    [D.latest,D.port,D.research,D.hist,D.bt,D.conf,D.day]=await Promise.all([
       get('latest.json',{}),get('portfolio.json',null),get('research.json',{summaries:{}}),
-      get('history.json',[]),get('backtest.json',null)
+      get('history.json',[]),get('backtest.json',null),
+      get('confluence.json',null),get('intraday_summary.json',null)
     ]);
     if(D.latest.version!==2){D.latest={stocks:[],counts:{},health:{},note:'Upgrading: v2 data appears after the next scan.'};}
     $('#fresh').innerHTML=D.latest.generated_ist?`Data: ${esc(D.latest.session_date)} · refreshed ${esc(D.latest.generated_ist)} IST<br>${esc(D.latest.mode||'')}${D.latest.note?' · '+esc(D.latest.note):''}`:esc(D.latest.note||'No data yet');

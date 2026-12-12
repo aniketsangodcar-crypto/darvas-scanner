@@ -11,6 +11,10 @@ on:
         description: "Send a Telegram test message and exit (verify setup)"
         type: boolean
         default: false
+      force_confluence:
+        description: "Build today's confluence watchlist now (no trading, even if market closed)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,6 +44,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TEST_PING: ${{ github.event.inputs.test_ping == 'true' && '1' || '0' }}
+          FORCE_CONFLUENCE: ${{ github.event.inputs.force_confluence == 'true' && '1' || '0' }}
         run: python -m scanner.monitor
       - name: Save paper book & summary
         run: |
