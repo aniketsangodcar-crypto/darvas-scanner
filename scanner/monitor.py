@@ -105,8 +105,27 @@ def _index_opening_range(yf_symbol: str) -> tuple[float, float, float] | None:
         return None
 
 
+def send_test_ping() -> bool:
+    """Send a one-off 'setup works' message to Telegram, so delivery can be verified
+    any time (e.g. on a weekend). Returns True if the API call succeeded."""
+    import os
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    if not (tok and chat):
+        print("Telegram not configured — set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.")
+        return False
+    msg = ("✅ <b>Darvas Day connected</b>\n"
+           "This is a test ping. When the market is open you'll get paper BUY/CLOSE "
+           "alerts here on confluence breakouts. Paper only — not advice.")
+    ok = it.alerts._tg(tok, chat, msg)
+    print("Test ping sent." if ok else "Test ping failed — check the token and chat ID.")
+    return ok
+
+
 def run() -> dict[str, Any]:
     logging.basicConfig(level=logging.INFO)
+    import os
+    if os.getenv("TEST_PING") == "1":
+        return {"ran": False, "test_ping": send_test_ping()}
     now = it.now_ist()
     if not it.market_is_open(now):
         print(f"Market closed at {now:%Y-%m-%d %H:%M IST} — nothing to do.")

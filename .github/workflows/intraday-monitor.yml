@@ -6,6 +6,11 @@ on:
     # 04:00–10:00 UTC ≈ 09:30–15:30 IST. The monitor itself re-checks market hours.
     - cron: "*/15 4-10 * * 1-5"
   workflow_dispatch:
+    inputs:
+      test_ping:
+        description: "Send a Telegram test message and exit (verify setup)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,6 +39,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TEST_PING: ${{ github.event.inputs.test_ping == 'true' && '1' || '0' }}
         run: python -m scanner.monitor
       - name: Save paper book & summary
         run: |
