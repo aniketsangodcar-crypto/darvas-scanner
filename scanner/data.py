@@ -107,10 +107,14 @@ def validate(raw: dict[str, pd.DataFrame], session: pd.Timestamp) -> tuple[dict,
     """Splits symbols into usable vs excluded, with reasons. Excluded stocks never produce signals."""
     good, reasons = {}, {"stale": [], "short_history": [], "bad_tick": []}
     for s, df in raw.items():
-        if df.index[-1] < session - pd.Timedelta(days=C.STALE_DAYS * 3):
-            reasons["stale"].append(s)
-            continue
-        if df.index[-1] != session:
+        # Allow up to STALE_DAYS calendar days behind the index's last bar (per config.py's own
+        # comment). An *exact*-match requirement here wrongly excludes almost the whole universe
+        # whenever per-symbol batch downloads land a session behind the separately-fetched index
+        # (a known yfinance batch-vs-single-ticker timing quirk) — this was observed emptying the
+        # scan on 2026-12-12 (2595/2615 symbols wrongly marked stale). A bar *ahead* of the index
+        # (data glitch) is still rejected.
+        lag = (session - df.index[-1]).days
+        if lag > C.STALE_DAYS or lag < 0:
             reasons["stale"].append(s)
             continue
         if len(df) < C.MIN_BARS:
