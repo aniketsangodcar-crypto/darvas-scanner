@@ -520,9 +520,7 @@ document.addEventListener('click',e=>{if(e.target.id!=='s_save')return;const v=k
 
 /* ---------------- router ---------------- */
 /* ---------------- shared "editor" shell: sidebar + topbar used by every ported page ---------------- */
-const SHELL_NAV=[['overview','◫','Market Pulse'],['daytrade','◈','Day Trading'],['momentum','⌁','Momentum Rankings'],['breakout','↗','Darvas Breakouts'],
- ['pre','◎','Pre-Breakout Watchlist'],['sectors','▥','Sector Rotation'],['top','⌖','Trade Planner'],
- ['portfolio','▤','Paper Portfolio'],['backtest','⌁','Backtesting & Analytics']];
+const SHELL_NAV=[['daytrade','◈','Day Trading'],['overview','◫','Market Pulse'],['breakout','↗','Darvas Breakouts'],['backtest','⌁','Evidence & Backtest']];
 function shell(active,eyebrow,title,subtitle,contentHtml){
   const nav=SHELL_NAV.map(([k,ic,lbl])=>`<a class="${active===k?'active':''}" href="#/${k}">${ic} &nbsp; ${esc(lbl)}</a>`).join('');
   return `<div class="editor-shell"><aside class="editor-sidebar"><div class="editor-brand"><span>↗</span><b>Darvas Scanner</b><small>NSE research &amp; signals</small></div>
