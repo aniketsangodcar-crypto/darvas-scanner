@@ -312,11 +312,16 @@ function pageBreakout(){
 function pageMomentum(){
   const rows=stocks().filter(r=>r.signal==='MOMENTUM');
   const lb=D.latest.leaderboard||[];
-  return `<h2>Momentum scanner</h2><p class="note">Close > EMA20 > EMA50 > EMA200, RS rank ≥ 80 and within 7% of the 52-week high. Entry is a move above today's high; more than 6% above EMA20 is flagged as extended.</p>
-  ${stockTable('mom',rows,['symbol','score','grade','close','change_pct','dist_from_high_pct','rs_rank','rs_n50_1m','rs_n50_3m','trigger','stop_pct','rr','sector'])}
-  <h2>Relative-strength leaderboard</h2><p class="note">Relative strength = the stock's return minus the benchmark's return, in percentage points. It is not the RSI oscillator. RS rank is the percentile of a 1w/1m/3m/6m return composite among all liquid NSE stocks.</p>
+  const avgRank=rows.length?rows.reduce((a,r)=>a+(r.rs_rank||0),0)/rows.length:null;
+  const near52=rows.filter(r=>(r.dist_from_high_pct||-100)>=-3).length;
+  const kpis=kpiStrip([['Momentum leaders',rows.length,'#267da5'],['Avg RS rank',avgRank==null?'–':Math.round(avgRank),'#087d5b'],
+   ['Within 3% of 52w high',near52,'#b87916'],['On RS leaderboard',lb.length,'#7963a8']]);
+  const content=kpis+`<section class="editor-panel"><div class="editor-panel-head"><div><h2>Momentum scanner</h2><p>Close &gt; EMA20 &gt; EMA50 &gt; EMA200, RS rank ≥ 80 and within 7% of the 52-week high. Entry is a move above today's high; more than 6% above EMA20 is flagged as extended.</p></div></div>
+  ${stockTable('mom',rows,['symbol','score','grade','close','change_pct','dist_from_high_pct','rs_rank','rs_n50_1m','rs_n50_3m','trigger','stop_pct','rr','sector'])}</section>
+  <section class="editor-panel" style="margin-top:12px"><div class="editor-panel-head"><div><h2>Relative-strength leaderboard</h2><p>Relative strength = the stock's return minus the benchmark's return, in percentage points. It is not the RSI oscillator. RS rank is the percentile of a 1w/1m/3m/6m return composite among all liquid NSE stocks.</p></div></div>
   <div class="wrap"><table><thead><tr><th>Stock</th><th>RS rank</th><th>a month ago</th><th>1w vs N50</th><th>1m vs N50</th><th>3m vs N50</th><th>6m vs N50</th><th>3m vs N500</th><th>3m vs sector</th><th>Sector</th></tr></thead><tbody>
-  ${lb.map(r=>`<tr data-sym="${esc(r.symbol)}"><td><b>${esc(r.symbol)}</b></td><td>${num(r.rs_rank,0)}</td><td class="mut">${num(r.rs_rank_prev,0)}</td><td>${pp(r.rs_n50_1w)}</td><td>${pp(r.rs_n50_1m)}</td><td>${pp(r.rs_n50_3m)}</td><td>${pp(r.rs_n50_6m)}</td><td>${pp(r.rs_n500_3m)}</td><td>${pp(r.rs_sector_3m)}</td><td class="small">${esc(r.sector)}</td></tr>`).join('')}</tbody></table></div>`;
+  ${lb.map(r=>`<tr data-sym="${esc(r.symbol)}"><td><b>${esc(r.symbol)}</b></td><td>${num(r.rs_rank,0)}</td><td class="mut">${num(r.rs_rank_prev,0)}</td><td>${pp(r.rs_n50_1w)}</td><td>${pp(r.rs_n50_1m)}</td><td>${pp(r.rs_n50_3m)}</td><td>${pp(r.rs_n50_6m)}</td><td>${pp(r.rs_n500_3m)}</td><td>${pp(r.rs_sector_3m)}</td><td class="small">${esc(r.sector)}</td></tr>`).join('')}</tbody></table></div></section>`;
+  return shell('momentum','RANKINGS','Momentum Rankings','Trend leaders with strong relative strength, close to new highs.',content);
 }
 function pageTop(){
   const rows=stocks().filter(r=>r.signal!=='IN_BOX');
@@ -325,12 +330,18 @@ function pageTop(){
 }
 function pageSectors(){
   const S=D.latest.sectors||[];
-  return `<h2>Sector rotation</h2><p class="note">Ranked by relative performance vs the Nifty 500 over 1 and 3 months (equal weight). "Improving" means the 1-month rank is at least 2 places better than the 3-month rank. Where Yahoo has no NSE sector index, the median of member stocks is used and labelled. Tap a sector to filter the Top Ranked list.</p>
+  const n=k=>S.filter(s=>s.strength===k).length;
+  const kpis=kpiStrip([['Strong sectors',n('strong'),'#087d5b'],['Neutral',n('neutral'),'#b87916'],['Weak',n('weak'),'#b65343'],['Tracked',S.length,'#267da5']]);
+  const maxAbs=Math.max(1,...S.map(s=>Math.abs(s.rs_1m||0)));
+  const bars=S.length?`<section class="editor-panel"><h2>Ranked by 1-month relative strength</h2><div class="terminal-sectors">${S.map(s=>
+   `<div class="terminal-sector" data-sector="${esc(s.sector)}" style="cursor:pointer"><span>${esc(s.sector)}</span><i><em style="width:${Math.min(100,Math.abs(s.rs_1m||0)/maxAbs*100)}%;background:${(s.rs_1m||0)>=0?'linear-gradient(90deg,#267b69,#32d296)':'linear-gradient(90deg,#8a3a30,#b65343)'}"></em></i><b class="${(s.rs_1m||0)>=0?'up':'dn'}">${(s.rs_1m||0)>0?'+':''}${num(s.rs_1m,2)}</b></div>`).join('')}</div></section>`:'';
+  const content=kpis+bars+`<section class="editor-panel" style="margin-top:12px"><div class="editor-panel-head"><div><h2>Sector detail</h2><p>Ranked by relative performance vs the Nifty 500 over 1 and 3 months (equal weight). "Improving" means the 1-month rank is at least 2 places better than the 3-month rank. Where Yahoo has no NSE sector index, the median of member stocks is used and labelled. Tap a sector to filter the Top Ranked list.</p></div></div>
   <div class="wrap"><table><thead><tr><th>Sector</th><th>Rank</th><th>Strength</th><th>Trend</th><th>1w</th><th>1m</th><th>3m</th><th>RS 1m</th><th>RS 3m</th><th>Avg RS rank</th><th>Leaders</th><th>Basis</th></tr></thead><tbody>
   ${S.map(s=>`<tr data-sector="${esc(s.sector)}"><td><b>${esc(s.sector)}</b></td><td>${s.rank}</td><td class="${s.strength==='strong'?'up':s.strength==='weak'?'dn':'mut'}">${s.strength}</td><td class="small">${s.trend||'–'}</td>
    <td>${pct(s.ret_1w)}</td><td>${pct(s.ret_1m)}</td><td>${pct(s.ret_3m)}</td><td>${pp(s.rs_1m)}</td><td>${pp(s.rs_3m)}</td><td>${num(s.avg_rs_rank,0)}</td>
    <td class="small" style="text-align:left">${(s.leaders||[]).slice(0,3).map(l=>esc(l.symbol)).join(', ')}</td><td class="small" style="text-align:left">${esc(s.basis)}</td></tr>`).join('')||'<tr><td colspan=12 class="empty">Sector data unavailable</td></tr>'}
-  </tbody></table></div>`;
+  </tbody></table></div></section>`;
+  return shell('sectors','ROTATION','Sector Rotation','Which sectors are leading and lagging the broader market.',content);
 }
 function lineChart(series,{h=220,fmt=v=>num(v,0),colors=['#e8c547','#8a92a3']}={}){
   const all=series.flatMap(s=>s.pts.map(p=>p[1])).filter(v=>v!=null);if(all.length<2)return '<div class="empty">Not enough data yet.</div>';
@@ -342,50 +353,59 @@ function lineChart(series,{h=220,fmt=v=>num(v,0),colors=['#e8c547','#8a92a3']}={
   return s+'</svg>';
 }
 function pagePortfolio(){
-  const P=D.port;if(!P)return '<div class="empty">Portfolio not started yet.</div>';
+  const P=D.port;if(!P)return shell('portfolio','PERFORMANCE','Paper Portfolio','Tracking every signal as if it were traded.','<div class="empty card">Portfolio not started yet.</div>');
   const s=P.summary||{},eq=P.equity_curve||[];
   const posRow=p=>`<tr data-sym="${esc(p.symbol)}"><td><b>${esc(p.symbol)}</b></td><td>${sigPill((p.signal||'').replace('(v1)',''))}</td><td>${p.entry_date}</td><td>${num(p.entry)}</td><td>${num(p.last_price)}</td>
     <td>${num(p.qty,0)}/${num(p.qty_initial,0)}</td><td>${num(p.stop)}</td><td>${(p.targets||[]).map((t,i)=>`<span class="${(p.targets_hit||[]).includes(i)?'up':''}">${num(t,1)}</span>`).join(' / ')}</td>
     <td>${pct((p.last_price/p.entry-1)*100)}</td><td>${rs((p.last_price-p.entry)*p.qty)}</td><td>${rs(p.realised)}</td><td>${p.sessions}</td><td class="small">${esc(p.sector)}</td></tr>`;
-  return `<h2>Paper portfolio</h2><p class="note">Paper only. Starting capital ${rs(P.capital)}, ${num((D.latest.config||{}).risk_per_trade*100,1)}% risk per trade, up to ${(D.latest.config||{}).max_positions} positions. Signals fill at the next open, a third is sold at each target, the stop goes to breakeven after T1, and the position exits after ${(D.latest.config||{}).time_stop_days} sessions. All P&L is after STT, exchange, SEBI, stamp duty, GST, DP charges and slippage.</p>
-  <div class="grid"><div class="card"><small>Equity</small><b>${rs(s.equity)}</b></div><div class="card"><small>Return</small><b>${pct(s.return_pct)}</b></div>
-  <div class="card"><small>Realised P&L</small><b>${rs(s.realised)}</b></div><div class="card"><small>Unrealised</small><b>${rs(s.unrealised)}</b></div>
-  <div class="card"><small>Invested</small><b>${num(s.exposure_pct,1)}%</b></div><div class="card"><small>Open risk</small><b>${num(s.open_risk_pct,2)}%</b></div>
-  <div class="card"><small>Max drawdown</small><b>${pct(s.max_drawdown_pct)}</b></div><div class="card"><small>Win rate</small><b>${s.win_rate_pct!=null?num(s.win_rate_pct,1)+'%':'–'}</b><span class="small"> ${s.closed||0} closed</span></div></div>
-  <h3>Equity curve</h3><div class="chart">${lineChart([{pts:eq.map(x=>[x.date,x.equity])}],{fmt:v=>'₹'+num(v/1e5,1)+'L'})}</div>
-  <h3>Drawdown</h3><div class="chart">${lineChart([{pts:eq.map(x=>[x.date,x.drawdown_pct])}],{h:120,fmt:v=>num(v,1)+'%',colors:['#e5534b']})}</div>
-  <h3>Open positions (${(P.open||[]).length})</h3>${(P.open||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Signal</th><th>Entry date</th><th>Entry</th><th>Last</th><th>Qty</th><th>Stop</th><th>T1/T2/T3</th><th>Unreal. %</th><th>Unreal. ₹</th><th>Realised</th><th>Days</th><th>Sector</th></tr></thead><tbody>${P.open.map(posRow).join('')}</tbody></table></div>`:'<div class="empty card">No open positions.</div>'}
-  <h3>Pending orders for next open (${(P.pending||[]).length})</h3>${(P.pending||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Created</th><th>Planned entry</th><th>Stop</th><th>Score</th><th>Notes</th></tr></thead><tbody>${P.pending.map(o=>`<tr data-sym="${esc(o.symbol)}"><td><b>${esc(o.symbol)}</b></td><td>${o.created}</td><td>${num(o.entry)}</td><td>${num(o.stop)}</td><td>${num(o.score,1)}</td><td class="small" style="text-align:left">${esc(o.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty card">None.</div>'}
-  <div class="two"><div><h3>Sector exposure</h3><div class="card">${Object.entries(s.sector_exposure||{}).map(([k,v])=>`<div class="comp"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${Math.min(100,v)}%;background:var(--blue)"></i></div><span>${num(v,1)}%</span></div>`).join('')||'<span class="small">No exposure.</span>'}</div></div>
-  <div><h3>Correlation</h3><div class="card small">${s.max_pair_correlation?`Highest pair: <b>${esc(s.max_pair_correlation.a)}–${esc(s.max_pair_correlation.b)}</b> ${num(s.max_pair_correlation.corr,2)} (60-day returns). New entries above ${num(0.8,2)} are skipped.`:'Needs two or more open positions.'}</div></div></div>
-  <h3>Closed trades (${(P.closed||[]).length})</h3>${(P.closed||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Entry</th><th>Exit</th><th>Buy</th><th>Avg sell</th><th>Qty</th><th>Net P&L</th><th>Return</th><th>Days</th><th>Exit reason</th><th>Notes</th></tr></thead><tbody>${P.closed.slice().reverse().map(p=>`<tr data-sym="${esc(p.symbol)}"><td><b>${esc(p.symbol)}</b></td><td>${p.entry_date}</td><td>${p.exit_date}</td><td>${num(p.entry)}</td><td>${num(p.exit_price)}</td><td>${p.qty_initial}</td><td>${rs(p.realised)}</td><td>${pct(p.ret_pct)}</td><td>${p.holding_days}</td><td class="small">${esc(p.exit_reason)}</td><td class="small" style="text-align:left">${esc(p.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty card">No closed trades yet.</div>'}`;
+  const kpis=kpiStrip([['Equity',s.equity==null?'–':'₹'+num(s.equity/1e5,1)+'L','#087d5b'],['Return %',s.return_pct==null?'–':num(s.return_pct,1),(s.return_pct||0)>=0?'#087d5b':'#b65343'],
+   ['Realised',s.realised==null?'–':'₹'+num(s.realised/1e5,1)+'L','#267da5'],['Unrealised',s.unrealised==null?'–':'₹'+num(s.unrealised/1e5,1)+'L','#7963a8'],
+   ['Invested %',s.exposure_pct==null?'–':num(s.exposure_pct,0),'#b87916'],['Win rate %',s.win_rate_pct==null?'–':num(s.win_rate_pct,0),'#3b9279']]);
+  const content=`<p class="editor-note" style="margin-bottom:12px">Paper only. Starting capital ${rs(P.capital)}, ${num((D.latest.config||{}).risk_per_trade*100,1)}% risk per trade, up to ${(D.latest.config||{}).max_positions} positions. Signals fill at the next open, a third is sold at each target, the stop goes to breakeven after T1, and the position exits after ${(D.latest.config||{}).time_stop_days} sessions. All P&amp;L is after STT, exchange, SEBI, stamp duty, GST, DP charges and slippage.</p>
+  ${kpis}
+  <div class="editor-four" style="grid-template-columns:1fr 1fr">
+   <section class="editor-panel"><h2>Equity curve</h2><div class="chart">${lineChart([{pts:eq.map(x=>[x.date,x.equity])}],{fmt:v=>'₹'+num(v/1e5,1)+'L'})}</div></section>
+   <section class="editor-panel"><h2>Drawdown</h2><div class="chart">${lineChart([{pts:eq.map(x=>[x.date,x.drawdown_pct])}],{h:120,fmt:v=>num(v,1)+'%',colors:['#e5534b']})}</div></section>
+  </div>
+  <section class="editor-panel" style="margin-top:12px"><h2>Open positions (${(P.open||[]).length})</h2>${(P.open||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Signal</th><th>Entry date</th><th>Entry</th><th>Last</th><th>Qty</th><th>Stop</th><th>T1/T2/T3</th><th>Unreal. %</th><th>Unreal. ₹</th><th>Realised</th><th>Days</th><th>Sector</th></tr></thead><tbody>${P.open.map(posRow).join('')}</tbody></table></div>`:'<div class="empty">No open positions.</div>'}</section>
+  <section class="editor-panel" style="margin-top:12px"><h2>Pending orders for next open (${(P.pending||[]).length})</h2>${(P.pending||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Created</th><th>Planned entry</th><th>Stop</th><th>Score</th><th>Notes</th></tr></thead><tbody>${P.pending.map(o=>`<tr data-sym="${esc(o.symbol)}"><td><b>${esc(o.symbol)}</b></td><td>${o.created}</td><td>${num(o.entry)}</td><td>${num(o.stop)}</td><td>${num(o.score,1)}</td><td class="small" style="text-align:left">${esc(o.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">None.</div>'}</section>
+  <div class="editor-four" style="grid-template-columns:1fr 1fr;margin-top:12px">
+   <section class="editor-panel"><h2>Sector exposure</h2>${Object.entries(s.sector_exposure||{}).map(([k,v])=>`<div class="comp"><span class="small">${esc(k)}</span><div class="bar"><i style="width:${Math.min(100,v)}%;background:var(--blue)"></i></div><span>${num(v,1)}%</span></div>`).join('')||'<span class="small">No exposure.</span>'}</section>
+   <section class="editor-panel"><h2>Correlation</h2><div class="small">${s.max_pair_correlation?`Highest pair: <b>${esc(s.max_pair_correlation.a)}–${esc(s.max_pair_correlation.b)}</b> ${num(s.max_pair_correlation.corr,2)} (60-day returns). New entries above ${num(0.8,2)} are skipped.`:'Needs two or more open positions.'}</div></section>
+  </div>
+  <section class="editor-panel" style="margin-top:12px"><h2>Closed trades (${(P.closed||[]).length})</h2>${(P.closed||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Entry</th><th>Exit</th><th>Buy</th><th>Avg sell</th><th>Qty</th><th>Net P&L</th><th>Return</th><th>Days</th><th>Exit reason</th><th>Notes</th></tr></thead><tbody>${P.closed.slice().reverse().map(p=>`<tr data-sym="${esc(p.symbol)}"><td><b>${esc(p.symbol)}</b></td><td>${p.entry_date}</td><td>${p.exit_date}</td><td>${num(p.entry)}</td><td>${num(p.exit_price)}</td><td>${p.qty_initial}</td><td>${rs(p.realised)}</td><td>${pct(p.ret_pct)}</td><td>${p.holding_days}</td><td class="small">${esc(p.exit_reason)}</td><td class="small" style="text-align:left">${esc(p.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No closed trades yet.</div>'}</section>`;
+  return shell('portfolio','PERFORMANCE','Paper Portfolio','Tracking every signal as if it were traded.',content);
 }
 let btPeriod=null;
 function pageBacktest(){
-  const B=D.bt;if(!B||!B.periods)return `<h2>Backtesting lab</h2><div class="empty card">The backtest hasn't run yet. It runs every Saturday, or on demand from GitHub Actions (Backtest workflow).</div>`;
+  const B=D.bt;if(!B||!B.periods)return shell('backtest','VALIDATION','Backtesting Lab','Historical performance of the exact rules the scanner trades live.','<div class="empty card">The backtest hasn\'t run yet. It runs every Saturday, or on demand from GitHub Actions (Backtest workflow).</div>');
   const keys=Object.keys(B.periods);btPeriod=btPeriod&&keys.includes(btPeriod)?btPeriod:keys[keys.length-1];const m=B.periods[btPeriod];const bm=m.benchmark||{};
   const yr=B.yearly||[],sens=B.sensitivity||[],mon=m.monthly||[];
   const byYear={};mon.forEach(x=>{const[y,mm]=x.month.split('-');(byYear[y]=byYear[y]||{})[+mm]=x.ret_pct;});
   const cell=v=>v==null?'<td></td>':`<td style="background:${v>=0?`rgba(63,191,127,${Math.min(.85,Math.abs(v)/6+.08)})`:`rgba(229,83,75,${Math.min(.85,Math.abs(v)/6+.08)})`}">${num(v,1)}</td>`;
-  return `<h2>Backtesting lab</h2><p class="note">Generated ${esc(B.generated_ist)} IST · ${num(B.symbols,0)} symbols · ${num(B.events,0)} candidate signals. ${esc((B.data||{}).history_start)} → ${esc((B.data||{}).history_end)}.</p>
-  <div class="chips">${keys.map(k=>`<span class="chip ${k===btPeriod?'on':''}" data-bt="${k}">${k.replace('y',' year')}${B.periods[k].full_history===false?' (partial)':''}</span>`).join('')}</div>
-  <div class="grid" style="margin-top:10px">
-   ${[['Trades',num(m.trades,0)],['Win rate',m.win_rate_pct!=null?num(m.win_rate_pct,1)+'%':'–'],['Profit factor',num(m.profit_factor,2)],['Expectancy / trade',pct(m.expectancy_pct,2)],
+  const kpis=[['Trades',num(m.trades,0)],['Win rate',m.win_rate_pct!=null?num(m.win_rate_pct,1)+'%':'–'],['Profit factor',num(m.profit_factor,2)],['Expectancy / trade',pct(m.expectancy_pct,2)],
      ['Avg win',pct(m.avg_win_pct)],['Avg loss',pct(m.avg_loss_pct)],['Strategy CAGR',pct(m.cagr_pct)],['Nifty 500 CAGR',pct(bm.cagr_pct)],
      ['Max drawdown',pct(m.max_drawdown_pct)],['Nifty 500 max DD',pct(bm.max_drawdown_pct)],['Avg holding',num(m.avg_holding_days,1)+' days'],['Streaks W / L',`${m.max_consecutive_wins??'–'} / ${m.max_consecutive_losses??'–'}`],
-     ...(m.advanced?[['Sharpe',num(m.advanced.sharpe,2)],['Sortino',num(m.advanced.sortino,2)],['Calmar',num(m.advanced.calmar,2)]]:[])]
-     .map(([l,v])=>`<div class="card"><small>${l}</small><b>${v}</b></div>`).join('')}</div>
-  <h3>Equity vs Nifty 500 (same starting capital)</h3><div class="chart">${lineChart([{pts:(m.equity||[]).map(x=>[x.date,x.equity])},{pts:(m.benchmark_equity||[]).map(x=>[x.date,x.equity])}],{fmt:v=>'₹'+num(v/1e5,1)+'L'})}
-   <div class="legend"><span><i style="color:var(--acc)"></i>Strategy</span><span><i style="color:var(--mut)"></i>Nifty 500 buy &amp; hold</span></div></div>
-  <h3>Monthly returns %</h3><div class="wrap"><table class="heat"><thead><tr><th>Year</th>${'JFMAMJJASOND'.split('').map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${Object.keys(byYear).map(y=>`<tr><td>${y}</td>${Array.from({length:12},(_,i)=>cell(byYear[y][i+1])).join('')}</tr>`).join('')}</tbody></table></div>
-  <div class="two"><div><h3>Year by year (out-of-sample: parameters fixed in advance)</h3><div class="wrap"><table><thead><tr><th>Year</th><th>Return</th><th>Max DD</th><th>Trades</th><th>Win rate</th><th>Expectancy</th></tr></thead><tbody>${yr.map(y=>`<tr><td>${y.year}</td><td>${pct(y.ret_pct)}</td><td>${pct(y.max_drawdown_pct)}</td><td>${y.trades}</td><td>${y.win_rate_pct!=null?num(y.win_rate_pct,1)+'%':'–'}</td><td>${pct(y.expectancy_pct)}</td></tr>`).join('')}</tbody></table></div></div>
-  <div><h3>Sensitivity (robustness check, not optimisation)</h3><div class="wrap"><table><thead><tr><th>Min rel. vol</th><th>Stop × ATR</th><th>Trades</th><th>Win %</th><th>PF</th><th>CAGR</th><th>Max DD</th></tr></thead><tbody>${sens.map(g=>`<tr style="${g.default?'outline:1px solid var(--acc)':''}"><td>${g.min_rvol}${g.default?' ★':''}</td><td>${g.stop_atr}</td><td>${g.trades}</td><td>${num(g.win_rate_pct,1)}</td><td>${num(g.profit_factor,2)}</td><td>${pct(g.cagr_pct)}</td><td>${pct(g.max_drawdown_pct)}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note">★ = live settings. If results collapse when a parameter moves slightly, the edge is fragile.</p></div></div>
-  ${B.regime_filter?`<h3>Skipping bearish regimes</h3><div class="card small">Same rules, but no entries in BEARISH or STRONG BEARISH markets: ${num(B.regime_filter.trades,0)} trades, win ${num(B.regime_filter.win_rate_pct,1)}%, PF ${num(B.regime_filter.profit_factor,2)}, CAGR ${pct(B.regime_filter.cagr_pct)}, max DD ${pct(B.regime_filter.max_drawdown_pct)}. Signals by regime: ${Object.entries(B.signals_by_regime||{}).map(([k,v])=>`${k} ${v}`).join(' · ')}</div>`:''}
-  <div class="two"><div><h3>Rules tested</h3><div class="card small"><ul class="tight">${Object.entries(B.rules||{}).filter(([k])=>k!=='costs').map(([k,v])=>`<li><b>${esc(k.replace(/_/g,' '))}:</b> ${esc(Array.isArray(v)?v.join(', '):v)}</li>`).join('')}</ul></div></div>
-  <div><h3>Known biases</h3><div class="card small"><ul class="tight">${(B.biases||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div></div></div>
-  ${m.exit_reasons?`<h3>Exit reasons</h3><div class="card small">${Object.entries(m.exit_reasons).map(([k,v])=>`${esc(k)}: <b>${v}</b>`).join(' · ')}</div>`:''}
-  <h3>Recent trades</h3>${(m.recent_trades||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Signal</th><th>Entry</th><th>Exit</th><th>Buy</th><th>Net P&L</th><th>Return</th><th>Days</th><th>Exit reason</th></tr></thead><tbody>${m.recent_trades.slice().reverse().map(t=>`<tr><td>${esc(t.symbol)}</td><td>${sigPill(t.signal)}</td><td>${t.entry_date}</td><td>${t.exit_date}</td><td>${num(t.entry)}</td><td>${rs(t.pnl)}</td><td>${pct(t.ret_pct)}</td><td>${t.days}</td><td class="small">${esc(t.exit_reason)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small">Trades are listed for the longest period.</div>'}`;
+     ...(m.advanced?[['Sharpe',num(m.advanced.sharpe,2)],['Sortino',num(m.advanced.sortino,2)],['Calmar',num(m.advanced.calmar,2)]]:[])];
+  const content=`<p class="editor-note">Generated ${esc(B.generated_ist)} IST · ${num(B.symbols,0)} symbols · ${num(B.events,0)} candidate signals. ${esc((B.data||{}).history_start)} → ${esc((B.data||{}).history_end)}.</p>
+  <div class="chips">${keys.map(k=>`<span class="chip ${k===btPeriod?'on':''}" data-bt="${k}">${k.replace('y',' year')}${B.periods[k].full_history===false?' (partial)':''}</span>`).join('')}</div>
+  <div class="grid" style="margin-top:10px">${kpis.map(([l,v])=>`<div class="card"><small>${l}</small><b>${v}</b></div>`).join('')}</div>
+  <section class="editor-panel" style="margin-top:12px"><h2>Equity vs Nifty 500 (same starting capital)</h2><div class="chart">${lineChart([{pts:(m.equity||[]).map(x=>[x.date,x.equity])},{pts:(m.benchmark_equity||[]).map(x=>[x.date,x.equity])}],{fmt:v=>'₹'+num(v/1e5,1)+'L'})}
+   <div class="legend"><span><i style="color:var(--acc)"></i>Strategy</span><span><i style="color:var(--mut)"></i>Nifty 500 buy &amp; hold</span></div></div></section>
+  <section class="editor-panel" style="margin-top:12px"><h2>Monthly returns %</h2><div class="wrap"><table class="heat"><thead><tr><th>Year</th>${'JFMAMJJASOND'.split('').map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${Object.keys(byYear).map(y=>`<tr><td>${y}</td>${Array.from({length:12},(_,i)=>cell(byYear[y][i+1])).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <div class="editor-four" style="grid-template-columns:1fr 1fr;margin-top:12px">
+   <section class="editor-panel"><h2>Year by year (out-of-sample: parameters fixed in advance)</h2><div class="wrap"><table><thead><tr><th>Year</th><th>Return</th><th>Max DD</th><th>Trades</th><th>Win rate</th><th>Expectancy</th></tr></thead><tbody>${yr.map(y=>`<tr><td>${y.year}</td><td>${pct(y.ret_pct)}</td><td>${pct(y.max_drawdown_pct)}</td><td>${y.trades}</td><td>${y.win_rate_pct!=null?num(y.win_rate_pct,1)+'%':'–'}</td><td>${pct(y.expectancy_pct)}</td></tr>`).join('')}</tbody></table></div></section>
+   <section class="editor-panel"><h2>Sensitivity (robustness check, not optimisation)</h2><div class="wrap"><table><thead><tr><th>Min rel. vol</th><th>Stop × ATR</th><th>Trades</th><th>Win %</th><th>PF</th><th>CAGR</th><th>Max DD</th></tr></thead><tbody>${sens.map(g=>`<tr style="${g.default?'outline:1px solid var(--acc)':''}"><td>${g.min_rvol}${g.default?' ★':''}</td><td>${g.stop_atr}</td><td>${g.trades}</td><td>${num(g.win_rate_pct,1)}</td><td>${num(g.profit_factor,2)}</td><td>${pct(g.cagr_pct)}</td><td>${pct(g.max_drawdown_pct)}</td></tr>`).join('')}</tbody></table></div>
+   <p class="editor-note">★ = live settings. If results collapse when a parameter moves slightly, the edge is fragile.</p></section>
+  </div>
+  ${B.regime_filter?`<section class="editor-panel" style="margin-top:12px"><h2>Skipping bearish regimes</h2><div class="small">Same rules, but no entries in BEARISH or STRONG BEARISH markets: ${num(B.regime_filter.trades,0)} trades, win ${num(B.regime_filter.win_rate_pct,1)}%, PF ${num(B.regime_filter.profit_factor,2)}, CAGR ${pct(B.regime_filter.cagr_pct)}, max DD ${pct(B.regime_filter.max_drawdown_pct)}. Signals by regime: ${Object.entries(B.signals_by_regime||{}).map(([k,v])=>`${k} ${v}`).join(' · ')}</div></section>`:''}
+  <div class="editor-four" style="grid-template-columns:1fr 1fr;margin-top:12px">
+   <section class="editor-panel"><h2>Rules tested</h2><ul class="tight">${Object.entries(B.rules||{}).filter(([k])=>k!=='costs').map(([k,v])=>`<li><b>${esc(k.replace(/_/g,' '))}:</b> ${esc(Array.isArray(v)?v.join(', '):v)}</li>`).join('')}</ul></section>
+   <section class="editor-panel"><h2>Known biases</h2><ul class="tight">${(B.biases||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul></section>
+  </div>
+  ${m.exit_reasons?`<section class="editor-panel" style="margin-top:12px"><h2>Exit reasons</h2>${Object.entries(m.exit_reasons).map(([k,v])=>`${esc(k)}: <b>${v}</b>`).join(' · ')}</section>`:''}
+  <section class="editor-panel" style="margin-top:12px"><h2>Recent trades</h2>${(m.recent_trades||[]).length?`<div class="wrap"><table><thead><tr><th>Stock</th><th>Signal</th><th>Entry</th><th>Exit</th><th>Buy</th><th>Net P&L</th><th>Return</th><th>Days</th><th>Exit reason</th></tr></thead><tbody>${m.recent_trades.slice().reverse().map(t=>`<tr><td>${esc(t.symbol)}</td><td>${sigPill(t.signal)}</td><td>${t.entry_date}</td><td>${t.exit_date}</td><td>${num(t.entry)}</td><td>${rs(t.pnl)}</td><td>${pct(t.ret_pct)}</td><td>${t.days}</td><td class="small">${esc(t.exit_reason)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small">Trades are listed for the longest period.</div>'}</section>`;
+  return shell('backtest','VALIDATION','Backtesting Lab','Historical performance of the exact rules the scanner trades live.',content);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(b){btPeriod=b.dataset.bt;rerender();}});
 
@@ -427,17 +447,18 @@ function findStock(sym){
   return null;
 }
 function pageStock(sym){
-  if(!sym){return `<h2>Stock research</h2><div class="filters"><input type="search" id="stocksearch" placeholder="Type a symbol, e.g. TRENT" autofocus></div>
-   <p class="note">Search any stock on today's lists, or tap a row anywhere in the app. Covers: ${stocks().length} signals and the top 60 by relative strength.</p><div id="stockhits"></div>`;}
+  if(!sym){return shell('stock','RESEARCH','Stock Research','Search any stock on today\'s lists, or tap a row anywhere in the app.',
+   `<section class="editor-panel"><div class="filters"><input type="search" id="stocksearch" placeholder="Type a symbol, e.g. TRENT" autofocus></div>
+   <p class="editor-note">Covers: ${stocks().length} signals and the top 60 by relative strength.</p><div id="stockhits"></div></section>`);}
   const r=findStock(sym);
-  if(!r)return `<h2>${esc(sym)}</h2><div class="empty card">${esc(sym)} isn't on today's lists. The research view covers stocks with an active signal, the RS leaderboard and paper positions.</div>`;
+  if(!r)return shell('stock','RESEARCH',sym,'',`<div class="empty card">${esc(sym)} isn't on today's lists. The research view covers stocks with an active signal, the RS leaderboard and paper positions.</div>`);
   const R=(D.research.summaries||{})[sym],pl=r.plan&&r.plan.valid?r.plan:null;
   const comps=r.components||{};
   const sz=pl?size(pl.entry,pl.stop):null;
   setTimeout(async()=>{const box=$('#cbox');if(!box)return;try{const res=await fetch(`data/charts/${encodeURIComponent(sym)}.json?t=${Date.now()}`);if(!res.ok)throw 0;const c=await res.json();
     box.innerHTML=chartSVG(c,r,box.clientWidth-8)+`<div class="legend"><span><i style="color:var(--acc)"></i>Box</span><span><i class="d" style="color:var(--up)"></i>Entry</span><span><i style="color:var(--dn)"></i>Stop</span><span><i class="d" style="color:var(--blue)"></i>Targets 2/3/4%</span><span><i style="color:#b799ff"></i>EMA20</span><span><i style="color:#59d3b0"></i>EMA50</span><span><i class="d" style="color:var(--acc)"></i>Volume needed</span></div>`;}
     catch{box.innerHTML='<div class="empty">Chart appears after the next scan.</div>';}},0);
-  return `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px"><h2 style="margin:0">${esc(sym)}</h2>${r.signal?sigPill(r.signal):''} ${r.grade?gradePill(r.grade):''}
+  const content=`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">${r.signal?sigPill(r.signal):''} ${r.grade?gradePill(r.grade):''}
    <span style="font-size:16px">${rs(r.close)} ${r.change_pct!=null?pct(r.change_pct):''}</span><span class="small">${esc(r.sector||'')}${r.sector_strength&&r.sector_strength!=='n/a'?' · '+r.sector_strength+' sector':''}</span>
    <span style="margin-left:auto" class="small"><a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(sym)}" target="_blank" rel="noopener">TradingView ↗</a> · <a href="https://www.screener.in/company/${encodeURIComponent(sym)}/" target="_blank" rel="noopener">Screener ↗</a></span></div>
   ${R?`<div class="verdict">${R.ai_text?esc(R.ai_text):`<b>${esc(R.why)}</b> ${esc(R.structure)} ${esc(R.trend)} ${esc(R.volume)} ${esc(R.relative_strength)} ${esc(R.entry)}`}
@@ -474,23 +495,25 @@ function pageStock(sym){
   </div></div>
   ${r.reasons&&r.reasons.length?`<h3>Signal logic</h3><div class="card small"><ul class="tight">${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
   <p class="note">Paper signals for research only. This is not investment advice.</p>`;
+  return shell('stock','RESEARCH',sym,`${rs(r.close)} ${r.change_pct!=null?pct(r.change_pct):''} · ${esc(r.sector||'')}`,content);
 }
 document.addEventListener('input',e=>{if(e.target.id!=='stocksearch')return;const q=e.target.value.toUpperCase();
   const all=[...stocks().map(r=>r.symbol),...(D.latest.leaderboard||[]).map(r=>r.symbol)];const hits=[...new Set(all)].filter(s=>q&&s.includes(q)).slice(0,30);
   $('#stockhits').innerHTML=hits.map(s=>`<a class="chip" href="#/stock/${s}" style="display:inline-block;margin:3px">${s}</a>`).join('')||(q?'<div class="small">No match on today\'s lists.</div>':'');});
 function pageSettings(){
   const S=settings(),cfg=D.latest.config||{};
-  return `<h2>Settings</h2><p class="note">Your trading constraints, saved in this browser only. They drive the position size on every stock page. The scanner and paper portfolio use the defaults in <code>scanner/config.py</code> (shown below).</p>
+  const content=`<section class="editor-panel"><div class="editor-panel-head"><div><h2>Your trading constraints</h2><p>Saved in this browser only. They drive the position size on every stock page. The scanner and paper portfolio use the defaults in <code>scanner/config.py</code> (shown below).</p></div></div>
   <div class="form"><label>Available trading capital (₹)<input id="s_capital" type="number" value="${S.capital}"></label>
    <label>Maximum risk per trade (% of capital)<input id="s_risk" type="number" step="0.1" value="${S.risk}"></label>
    <label>Maximum portfolio exposure (%)<input id="s_exposure" type="number" value="${S.exposure}"></label>
    <label>Maximum simultaneous trades<input id="s_maxpos" type="number" value="${S.maxpos}"></label></div>
   <p><button class="btn" id="s_save">Save</button> <span id="s_msg" class="small"></span></p>
-  <p class="small">Per trade: risk ${rs(S.capital*S.risk/100)}, max position ${rs(S.capital*S.exposure/100/S.maxpos)}.</p>
-  <h3>Server defaults (config.py)</h3><div class="card small">Min relative volume ${cfg.min_rvol}× · targets ${(cfg.targets||[]).map(x=>x*100+'%').join(', ')} · max stop ${num((cfg.max_stop_pct||0)*100,0)}% · paper capital ${rs(cfg.capital)} · risk ${num((cfg.risk_per_trade||0)*100,1)}% · ${cfg.max_positions} positions · time stop ${cfg.time_stop_days} sessions<br>
+  <p class="small">Per trade: risk ${rs(S.capital*S.risk/100)}, max position ${rs(S.capital*S.exposure/100/S.maxpos)}.</p></section>
+  <section class="editor-panel" style="margin-top:12px"><h2>Server defaults (config.py)</h2><div class="small">Min relative volume ${cfg.min_rvol}× · targets ${(cfg.targets||[]).map(x=>x*100+'%').join(', ')} · max stop ${num((cfg.max_stop_pct||0)*100,0)}% · paper capital ${rs(cfg.capital)} · risk ${num((cfg.risk_per_trade||0)*100,1)}% · ${cfg.max_positions} positions · time stop ${cfg.time_stop_days} sessions<br>
   Score weights: ${Object.entries(cfg.weights||{}).map(([k,v])=>`${k} ${v}`).join(' · ')}<br>
-  Costs: STT ${num((cfg.costs||{}).stt_pct*100,2)}% each side · stamp ${num((cfg.costs||{}).stamp_pct*100,3)}% buy · exchange ${num((cfg.costs||{}).exchange_pct*100,5)}% · GST 18% · DP ₹${(cfg.costs||{}).dp_per_sell}/sell · slippage ${num((cfg.costs||{}).slippage_pct*100,2)}% each side</div>
-  <h3>Data health</h3>${healthBlock(D.latest.health||{})}`;
+  Costs: STT ${num((cfg.costs||{}).stt_pct*100,2)}% each side · stamp ${num((cfg.costs||{}).stamp_pct*100,3)}% buy · exchange ${num((cfg.costs||{}).exchange_pct*100,5)}% · GST 18% · DP ₹${(cfg.costs||{}).dp_per_sell}/sell · slippage ${num((cfg.costs||{}).slippage_pct*100,2)}% each side</div></section>
+  <section class="editor-panel" style="margin-top:12px"><h2>Data health</h2>${healthBlock(D.latest.health||{})}</section>`;
+  return shell('settings','CONFIGURATION','Settings & Methodology','Position sizing, server defaults and today\'s data health.',content);
 }
 document.addEventListener('click',e=>{if(e.target.id!=='s_save')return;const v=k=>+$('#s_'+k).value;
   const S={capital:v('capital'),risk:v('risk'),exposure:v('exposure'),maxpos:Math.max(1,v('maxpos'))};try{localStorage.setItem('darvas_settings',JSON.stringify(S));$('#s_msg').textContent='Saved.';}catch{$('#s_msg').textContent='This browser blocked saving.';}});
@@ -504,7 +527,7 @@ function shell(active,eyebrow,title,subtitle,contentHtml){
   const nav=SHELL_NAV.map(([k,ic,lbl])=>`<a class="${active===k?'active':''}" href="#/${k}">${ic} &nbsp; ${esc(lbl)}</a>`).join('');
   return `<div class="editor-shell"><aside class="editor-sidebar"><div class="editor-brand"><span>↗</span><b>Darvas Scanner</b><small>NSE research &amp; signals</small></div>
   <div class="editor-side-label">WORKSPACE</div>${nav}
-  <div class="editor-side-label editor-side-lower">RESEARCH</div><a class="${active==='stock'?'active':''}" href="#/top">⌕ &nbsp; Stock Research</a><a class="${active==='settings'?'active':''}" href="#/settings">⚙ &nbsp; Settings &amp; methodology</a>
+  <div class="editor-side-label editor-side-lower">RESEARCH</div><a class="${active==='stock'?'active':''}" href="#/stock">⌕ &nbsp; Stock Research</a><a class="${active==='settings'?'active':''}" href="#/settings">⚙ &nbsp; Settings &amp; methodology</a>
   <div class="editor-side-foot">DARVAS SCANNER · V3<br><span>Systematic market research</span></div></aside>
   <div class="editor-main"><div class="editor-topbar"><div><span class="editor-eyebrow">${esc(eyebrow)}</span><h1>${esc(title)}</h1><p>${subtitle}</p></div>
   <div class="editor-actions"><span class="editor-live">● ${esc(D.latest.mode||'Market data')}</span><span class="editor-updated">Updated ${esc(D.latest.generated_ist||'–')} IST</span>
