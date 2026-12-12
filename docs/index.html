@@ -159,6 +159,26 @@ body:has(.editor-shell)>main{max-width:none!important;padding:0!important;margin
 @media(max-width:1250px){.editor-four{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-indexes{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:850px){.editor-shell{grid-template-columns:1fr}.editor-sidebar{position:relative;height:auto;padding:12px;display:flex;flex-direction:row;overflow:auto;align-items:center;border-right:0;border-bottom:1px solid #e7e4de}.editor-brand{padding:0 10px;min-width:175px}.editor-side-label,.editor-side-foot{display:none}.editor-sidebar>a{white-space:nowrap}.editor-topbar{padding:20px;align-items:flex-start;flex-direction:column}.editor-content{padding:16px}.editor-bottom{grid-template-columns:1fr}}
 @media(max-width:560px){.editor-indexes,.editor-four{grid-template-columns:1fr}.editor-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-actions{justify-content:flex-start}.editor-topbar h1{font-size:29px}}
+.editor-panel .wrap,.editor-panel .chart{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;margin-top:2px}
+.editor-panel .filters{margin-top:0}
+.editor-watchlist{display:grid;gap:2px}
+.editor-watch{display:grid;grid-template-columns:24px minmax(90px,1fr) 1.3fr auto;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid #efeee9;font-size:12px}
+.editor-watch:last-child{border-bottom:0}
+.editor-watch b.rank{color:#c7c3b8;font-size:14px;font-weight:800}
+.editor-watch .meter{height:7px;border-radius:99px;background:#efeee9;overflow:hidden}
+.editor-watch .meter i{display:block;height:100%;border-radius:99px}
+.editor-watch .tag{font-size:10px;color:#777b84}
+.editor-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.editor-podium article{background:#fff;border:1px solid #e6e3dd;border-radius:15px;padding:16px;position:relative;box-shadow:0 1px 2px rgba(25,26,30,.025)}
+.editor-podium .rank{position:absolute;top:10px;right:14px;font-size:26px;font-weight:800;color:#edebe4}
+.editor-podium h3{margin:0 0 2px;font-size:17px;color:#191a1e;font-weight:800;letter-spacing:-.03em}
+.editor-podium .meta{font-size:11px;color:#777b84;margin-bottom:11px}
+.editor-podium dl{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:0;font-size:11.5px}
+.editor-podium dt{color:#777b84}.editor-podium dd{margin:0;font-weight:750;text-align:right}
+@media(max-width:850px){.editor-podium{grid-template-columns:1fr}}
+.editor-signal-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:14px 0}
+@media(max-width:950px){.editor-signal-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.editor-signal-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -229,7 +249,7 @@ document.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;co
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-chip]');if(c){const[id,s]=c.dataset.chip.split('|');const st=TS[id];st.sigs.has(s)?st.sigs.delete(s):st.sigs.add(s);rerender();return;}
   const h=e.target.closest('[data-sort]');if(h){const[id,k]=h.dataset.sort.split('|');const st=TS[id];st.dir=st.sort===k?-st.dir:-1;st.sort=k;rerender();return;}
-  const tr=e.target.closest('tr[data-sym]');if(tr){location.hash='#/stock/'+tr.dataset.sym;return;}
+  const tr=e.target.closest('[data-sym]');if(tr){location.hash='#/stock/'+tr.dataset.sym;return;}
   const sec=e.target.closest('[data-sector]');if(sec){(TS.top=TS.top||{q:'',sector:'',sigs:new Set(),minScore:0,hideAvoid:true,strong:false,sort:'score',dir:-1}).sector=sec.dataset.sector;location.hash='#/top';}
 });
 
@@ -476,6 +496,24 @@ document.addEventListener('click',e=>{if(e.target.id!=='s_save')return;const v=k
   const S={capital:v('capital'),risk:v('risk'),exposure:v('exposure'),maxpos:Math.max(1,v('maxpos'))};try{localStorage.setItem('darvas_settings',JSON.stringify(S));$('#s_msg').textContent='Saved.';}catch{$('#s_msg').textContent='This browser blocked saving.';}});
 
 /* ---------------- router ---------------- */
+/* ---------------- shared "editor" shell: sidebar + topbar used by every ported page ---------------- */
+const SHELL_NAV=[['overview','◫','Market Pulse'],['momentum','⌁','Momentum Rankings'],['breakout','↗','Darvas Breakouts'],
+ ['pre','◎','Pre-Breakout Watchlist'],['sectors','▥','Sector Rotation'],['top','⌖','Trade Planner'],
+ ['portfolio','▤','Paper Portfolio'],['backtest','⌁','Backtesting & Analytics']];
+function shell(active,eyebrow,title,subtitle,contentHtml){
+  const nav=SHELL_NAV.map(([k,ic,lbl])=>`<a class="${active===k?'active':''}" href="#/${k}">${ic} &nbsp; ${esc(lbl)}</a>`).join('');
+  return `<div class="editor-shell"><aside class="editor-sidebar"><div class="editor-brand"><span>↗</span><b>Darvas Scanner</b><small>NSE research &amp; signals</small></div>
+  <div class="editor-side-label">WORKSPACE</div>${nav}
+  <div class="editor-side-label editor-side-lower">RESEARCH</div><a class="${active==='stock'?'active':''}" href="#/top">⌕ &nbsp; Stock Research</a><a class="${active==='settings'?'active':''}" href="#/settings">⚙ &nbsp; Settings &amp; methodology</a>
+  <div class="editor-side-foot">DARVAS SCANNER · V3<br><span>Systematic market research</span></div></aside>
+  <div class="editor-main"><div class="editor-topbar"><div><span class="editor-eyebrow">${esc(eyebrow)}</span><h1>${esc(title)}</h1><p>${subtitle}</p></div>
+  <div class="editor-actions"><span class="editor-live">● ${esc(D.latest.mode||'Market data')}</span><span class="editor-updated">Updated ${esc(D.latest.generated_ist||'–')} IST</span>
+  <button class="btn secondary" id="reloadDataTop" type="button">↻ Reload data</button>
+  <a class="btn" href="https://github.com/aniketsangodcar-crypto/darvas-scanner/actions/workflows/scan.yml" target="_blank" rel="noopener">Run scan ↗</a></div></div>
+  <div class="editor-content">${contentHtml}</div></div></div>`;
+}
+function kpiStrip(items){return `<div class="editor-kpis">${items.map(x=>`<article><i style="background:${x[2]}"></i><div><b>${num(x[1],0)}</b><span>${esc(x[0])}</span></div></article>`).join('')}</div>`;}
+
 function pageOverviewHigh(){
   const g=D.latest.regime||{},d=g.detail||{},b=d.breadth||{},n=d.nifty50||{},n5=d.nifty500||{},v=d.volatility||{},counts=D.latest.counts||{};
   const all=stocks(),sectors=(D.latest.sectors||[]).filter(x=>x.rs_1m!=null).sort((a,b)=>b.rs_1m-a.rs_1m);
@@ -494,10 +532,62 @@ function pageOverviewHigh(){
   const table='<div class="editor-table-wrap"><table class="editor-opps"><thead><tr><th>#</th><th>Stock</th><th>Setup</th><th>Score</th><th>RS 3M</th><th>Box high</th><th>Price</th><th>Change</th><th>Volume × avg</th><th>Trade plan</th></tr></thead><tbody>'+top.map((r,i)=>'<tr data-sym="'+esc(r.symbol)+'"><td>'+(i+1)+'</td><td><b>'+esc(r.symbol)+'</b><small>'+esc(r.sector||'')+'</small></td><td>'+sigPill(r.signal)+'</td><td><b>'+num(r.score,0)+'</b></td><td>'+pp(r.rs_n50_3m)+'</td><td>'+num(r.box_top,2)+'</td><td>'+num(r.close,2)+'</td><td>'+pct(r.change_pct,2)+'</td><td>'+num(r.rvol,1)+'×</td><td><span class="editor-plan">'+(r.plan&&r.plan.valid?'View plan':'Research')+'</span></td></tr>').join('')+'</tbody></table></div>';
   const distribution='<section class="editor-panel editor-distribution"><h2>Signal distribution · NSE universe</h2><div class="editor-donut-row"><div class="editor-donut" style="background:conic-gradient('+stops+')"><div><b>'+num(sum,0)+'</b><span>Classified<br>signals</span></div></div><div class="editor-legend">'+items.filter(x=>x[2]>0).map(x=>'<div><i style="background:'+colors[x[0]]+'"></i><span>'+x[1]+'</span><b>'+num(x[2],0)+'</b></div>').join('')+'</div></div></section>';
   const health=D.latest.health||{};
-  return '<div class="editor-shell"><aside class="editor-sidebar"><div class="editor-brand"><span>↗</span><b>Darvas Scanner</b><small>NSE research & signals</small></div><div class="editor-side-label">WORKSPACE</div><a class="active" href="#/overview">◫ &nbsp; Market Pulse</a><a href="#/momentum">⌁ &nbsp; Momentum Rankings</a><a href="#/breakout">↗ &nbsp; Darvas Breakouts</a><a href="#/pre">◎ &nbsp; Pre-Breakout Watchlist</a><a href="#/sectors">▥ &nbsp; Sector Rotation</a><a href="#/top">⌖ &nbsp; Trade Planner</a><a href="#/portfolio">▤ &nbsp; Paper Portfolio</a><a href="#/backtest">⌁ &nbsp; Backtesting & Analytics</a><div class="editor-side-label editor-side-lower">RESEARCH</div><a href="#/settings">⚙ &nbsp; Settings & methodology</a><div class="editor-side-foot">DARVAS SCANNER · V3<br><span>Systematic market research</span></div></aside><div class="editor-main"><div class="editor-topbar"><div><span class="editor-eyebrow">THE MARKET RESEARCH LIBRARY</span><h1>Market Pulse</h1><p>Market breadth, momentum and breakout opportunities in one place.</p></div><div class="editor-actions"><span class="editor-live">● '+esc(D.latest.mode||'Market data')+'</span><span class="editor-updated">Updated '+esc(D.latest.generated_ist||'–')+' IST</span><button class="btn secondary" id="reloadDataTop" type="button">↻ Reload data</button><a class="btn" href="https://github.com/aniketsangodcar-crypto/darvas-scanner/actions/workflows/scan.yml" target="_blank" rel="noopener">Run scan ↗</a></div></div><div class="editor-content">'+pulse+'<div class="editor-four">'+breadth+'</div><div class="editor-kpis">'+kpis.map(x=>'<article><i style="background:'+x[2]+'"></i><div><b>'+num(x[1],0)+'</b><span>'+x[0]+'</span></div></article>').join('')+'</div><div class="editor-bottom"><section class="editor-panel editor-opportunity"><div class="editor-panel-head"><div><h2>Top momentum opportunities</h2><p>Highest-scoring eligible setups from the latest scan.</p></div><a href="#/top">View all →</a></div>'+table+'</section>'+distribution+'</div><div class="editor-footnote">Data refresh: '+esc(D.latest.generated_ist||'–')+' IST · '+esc(D.latest.session_date||'')+' · '+esc(D.latest.mode||'')+' · Universe '+num(health.universe,0)+' stocks</div></div></div></div>';
+  const content=pulse+'<div class="editor-four">'+breadth+'</div>'+kpiStrip(kpis)+'<div class="editor-bottom"><section class="editor-panel editor-opportunity"><div class="editor-panel-head"><div><h2>Top momentum opportunities</h2><p>Highest-scoring eligible setups from the latest scan.</p></div><a href="#/top">View all →</a></div>'+table+'</section>'+distribution+'</div><div class="editor-footnote">Data refresh: '+esc(D.latest.generated_ist||'–')+' IST · '+esc(D.latest.session_date||'')+' · '+esc(D.latest.mode||'')+' · Universe '+num(health.universe,0)+' stocks</div>';
+  return shell('overview','THE MARKET RESEARCH LIBRARY','Market Pulse','Market breadth, momentum and breakout opportunities in one place.',content);
 }
 
-const PAGES={overview:pageOverviewHigh,pre:pagePre,breakout:pageBreakout,momentum:pageMomentum,top:pageTop,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
+/* ---------------- Pre-Breakout Watchlist: ranked by proximity to trigger, not just a table ---------------- */
+function pagePreHigh(){
+  const rows=stocks().filter(r=>r.signal==='PRE_BREAKOUT'||r.signal==='IN_BOX');
+  const pre=rows.filter(r=>r.signal==='PRE_BREAKOUT'), inBox=rows.filter(r=>r.signal==='IN_BOX');
+  const contracted=pre.filter(r=>r.contraction!=null&&r.contraction>0).length;
+  const avgDist=pre.length?pre.reduce((a,r)=>a+(r.dist_to_top_pct||0),0)/pre.length:null;
+  const kpis=kpiStrip([['Pre-breakout setups',pre.length,'#b87916'],['Consolidating (in box)',inBox.length,'#92949b'],
+   ['Volume contracting',contracted,'#087d5b'],['Avg. distance to resistance',avgDist==null?'–':avgDist.toFixed(1)+'%','#267da5']]);
+  const near=[...pre].sort((a,b)=>(a.dist_to_top_pct??99)-(b.dist_to_top_pct??99)).slice(0,6);
+  const maxD=Math.max(1,...near.map(r=>r.dist_to_top_pct??0));
+  const watch=near.length?`<section class="editor-panel"><h2>Closest to triggering</h2><div class="editor-watchlist">${near.map((r,i)=>
+   `<div class="editor-watch" data-sym="${esc(r.symbol)}" style="cursor:pointer"><b class="rank">${i+1}</b><div><b>${esc(r.symbol)}</b><div class="tag">${esc(r.sector||'')}</div></div>
+    <div class="meter"><i style="width:${Math.max(4,100-((r.dist_to_top_pct??0)/maxD*100))}%;background:${(r.dist_to_top_pct??9)<=1.5?'#087d5b':'#b87916'}"></i></div>
+    <div style="text-align:right"><b>${r.dist_to_top_pct==null?'–':num(-r.dist_to_top_pct)+'%'}</b><div class="tag">to resistance ${num(r.box_top)}</div></div></div>`).join('')}</div></section>`
+   :'<section class="editor-panel"><div class="empty">No pre-breakout setups right now.</div></section>';
+  const content=kpis+watch+`<section class="editor-panel" style="margin-top:12px"><div class="editor-panel-head"><div><h2>Full watchlist</h2><p>Tight Darvas boxes 0–5% under resistance, volume contracting or range tightening, resistance tested at least twice, uptrend and RS rank ≥ 50. "In box" rows are consolidating but fail at least one test.</p></div></div>
+   ${stockTable('pre',rows,['symbol','signal','score','grade','close','box_top','box_bottom','dist_to_top_pct','box_days','contraction','rs_rank','trigger','stop_pct','sector'],{defaultSigs:['PRE_BREAKOUT'],sigChips:['PRE_BREAKOUT','IN_BOX']})}</section>`;
+  return shell('pre','WATCHLIST','Pre-Breakout Watchlist','Stocks building a setup, ranked by how close they are to triggering.',content);
+}
+
+/* ---------------- Darvas Breakouts: signal-mix KPIs + freshest breakouts, not just a table ---------------- */
+function pageBreakoutHigh(){
+  const rows=stocks().filter(r=>['BREAKOUT','WEAK_BREAKOUT','RETEST','CONTINUATION','FAILED_BREAKOUT'].includes(r.signal));
+  const n=sig=>rows.filter(r=>r.signal===sig).length;
+  const kpis=`<div class="editor-signal-kpis">${[['Confirmed',n('BREAKOUT'),'#087d5b'],['Retest',n('RETEST'),'#7963a8'],['Continuation',n('CONTINUATION'),'#3b9279'],
+   ['Weak',n('WEAK_BREAKOUT'),'#c58b45'],['Failed',n('FAILED_BREAKOUT'),'#b65343']].map(x=>`<article><i style="background:${x[2]}"></i><div><b>${num(x[1],0)}</b><span>${esc(x[0])}</span></div></article>`).join('')}</div>`;
+  const fresh=[...rows.filter(r=>r.breakout_date&&r.signal!=='FAILED_BREAKOUT')].sort((a,b)=>(b.breakout_date||'').localeCompare(a.breakout_date||'')).slice(0,6);
+  const maxRvol=Math.max(1,...fresh.map(r=>r.rvol||0));
+  const freshest=fresh.length?`<section class="editor-panel"><h2>Freshest breakouts</h2><div class="editor-watchlist">${fresh.map((r,i)=>
+   `<div class="editor-watch" data-sym="${esc(r.symbol)}" style="cursor:pointer"><b class="rank">${i+1}</b><div><b>${esc(r.symbol)}</b><div class="tag">${r.breakout_date||''} · ${esc(r.sector||'')}</div></div>
+    <div class="meter"><i style="width:${Math.max(4,(r.rvol||0)/maxRvol*100)}%;background:#087d5b"></i></div>
+    <div style="text-align:right"><b>${r.rvol==null?'–':num(r.rvol,1)+'×'}</b><div class="tag">rel. volume</div></div></div>`).join('')}</div></section>`:'';
+  const content=kpis+freshest+`<section class="editor-panel" style="margin-top:12px"><div class="editor-panel-head"><div><h2>All breakout signals</h2><p>Confirmed = close above the box top, relative volume ≥ ${num((D.latest.config||{}).min_rvol,1)}×, close &gt; EMA20 &gt; EMA50, 1-month return ahead of Nifty 50, no long upper wick. ${D.latest.mode&&D.latest.mode.startsWith('Intraday')?'<b>Intraday: live and unconfirmed until the close.</b>':''}</p></div></div>
+   ${stockTable('bo',rows,['symbol','signal','score','grade','close','change_pct','box_top','rvol','breakout_date','failed_date','stop','rr','rs_rank','sector'],{sigChips:['BREAKOUT','WEAK_BREAKOUT','RETEST','CONTINUATION','FAILED_BREAKOUT']})}</section>`;
+  return shell('breakout','SIGNALS','Darvas Breakouts','Confirmed breakouts, retests and continuations across the NSE universe.',content);
+}
+
+/* ---------------- Trade Planner (Top Ranked): podium for the best 3, full leaderboard below ---------------- */
+function pageTopHigh(){
+  const rows=stocks().filter(r=>r.signal!=='IN_BOX');
+  const top3=[...rows].filter(r=>r.grade!=='Avoid').sort((a,b)=>b.score-a.score).slice(0,3);
+  const podium=top3.length?`<div class="editor-podium">${top3.map((r,i)=>`<article data-sym="${esc(r.symbol)}" style="cursor:pointer"><span class="rank">#${i+1}</span>
+   <h3>${esc(r.symbol)}</h3><div class="meta">${sigPill(r.signal)} ${gradePill(r.grade)} · ${esc(r.sector||'')}</div>
+   <dl><dt>Score</dt><dd>${num(r.score,1)}</dd><dt>Price</dt><dd>${num(r.close)}</dd>
+   <dt>Entry</dt><dd>${r.plan&&r.plan.valid?num(r.plan.entry):'–'}</dd><dt>Stop</dt><dd>${r.plan&&r.plan.valid?num(r.plan.stop):'–'}</dd>
+   <dt>R:R (T2)</dt><dd>${r.plan&&r.plan.valid?num(r.plan.rr_t2,2):'–'}</dd><dt>RS rank</dt><dd>${num(r.rs_rank,0)}</dd></dl></article>`).join('')}</div>`:'';
+  const content=podium+`<section class="editor-panel"><div class="editor-panel-head"><div><h2>Full leaderboard</h2><p>All signals ranked by the 100-point Darvas Quality Score. Sort by R:R to find the best reward-to-risk. Grades: 85+ Excellent, 75+ Strong, 65+ Watchlist, otherwise Avoid.</p></div></div>
+   ${stockTable('top',rows,['symbol','signal','score','grade','close','stop','stop_pct','rr','rvol','rs_rank','delivery_pct','sector'],{hideAvoid:true,sigChips:['PRE_BREAKOUT','BREAKOUT','RETEST','CONTINUATION','MOMENTUM','WEAK_BREAKOUT']})}</section>`;
+  return shell('top','RANKED','Trade Planner','Every eligible setup ranked by score, with the top 3 highlighted.',content);
+}
+
+const PAGES={overview:pageOverviewHigh,pre:pagePreHigh,breakout:pageBreakoutHigh,momentum:pageMomentum,top:pageTopHigh,sectors:pageSectors,portfolio:pagePortfolio,backtest:pageBacktest,settings:pageSettings};
 function route(){
   const h=location.hash.replace(/^#\/?/,'');let[pg,arg]=h.split('/');
   if(!PAGES[pg]&&pg!=='stock'){if(pg&&/^[A-Z0-9&_.-]+$/.test(pg)){arg=pg;pg='stock';}else pg='overview';}   // v1 links (#SYMBOL) still work
