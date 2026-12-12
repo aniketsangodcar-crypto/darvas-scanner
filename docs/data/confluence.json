@@ -10,6 +10,7 @@
     "wave": 21,
     "daily_scanner": 471
   },
+  "wave_mode": "soft",
   "watchlist": [],
   "watchlist_symbols": [],
   "all_rows": [
@@ -940,7 +941,7 @@
     {
       "symbol": "ACUTAAS",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -950,13 +951,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 97,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 97
+          "breakout": false,
+          "rs": 97,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -9850,7 +9853,7 @@
     {
       "symbol": "CNL",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -9860,13 +9863,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 96,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 96
+          "breakout": false,
+          "rs": 96,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -10347,7 +10352,7 @@
     {
       "symbol": "CPPLUS",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -10357,13 +10362,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 97,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 97
+          "breakout": false,
+          "rs": 97,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -11830,7 +11837,7 @@
     {
       "symbol": "DIVISLAB",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -11840,13 +11847,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 97,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 97
+          "breakout": false,
+          "rs": 97,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -16163,7 +16172,7 @@
     {
       "symbol": "KMEW",
       "confluence": false,
-      "approved_count": 1,
+      "approved_count": 2,
       "darvas": {
         "present": true,
         "approved": true,
@@ -16226,13 +16235,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 97,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 97
+          "breakout": false,
+          "rs": 97,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -16325,7 +16336,7 @@
     {
       "symbol": "LAURUSLABS",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -16335,13 +16346,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 98,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 98
+          "breakout": false,
+          "rs": 98,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -16762,7 +16775,7 @@
     {
       "symbol": "MACPOWER",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -16772,13 +16785,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 99,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 99
+          "breakout": false,
+          "rs": 99,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -16871,7 +16886,7 @@
     {
       "symbol": "MARINE",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -16881,13 +16896,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 97,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 97
+          "breakout": false,
+          "rs": 97,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -17335,7 +17352,7 @@
     {
       "symbol": "NAVINFLUOR",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -17345,13 +17362,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 96,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 96
+          "breakout": false,
+          "rs": 96,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -17523,7 +17542,7 @@
     {
       "symbol": "PGIL",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -17533,13 +17552,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 96,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 96
+          "breakout": false,
+          "rs": 96,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18012,7 +18033,7 @@
     {
       "symbol": "QPOWER",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18022,13 +18043,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 96,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 96
+          "breakout": false,
+          "rs": 96,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18042,7 +18065,7 @@
     {
       "symbol": "RPEL",
       "confluence": false,
-      "approved_count": 1,
+      "approved_count": 2,
       "darvas": {
         "present": true,
         "approved": true,
@@ -18105,13 +18128,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 98,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 98
+          "breakout": false,
+          "rs": 98,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18125,7 +18150,7 @@
     {
       "symbol": "RUBICON",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18135,13 +18160,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 98,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 98
+          "breakout": false,
+          "rs": 98,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18155,7 +18182,7 @@
     {
       "symbol": "SAILIFE",
       "confluence": false,
-      "approved_count": 1,
+      "approved_count": 2,
       "darvas": {
         "present": true,
         "approved": true,
@@ -18218,13 +18245,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 97,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 97
+          "breakout": false,
+          "rs": 97,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18238,7 +18267,7 @@
     {
       "symbol": "SAMBHV",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18248,13 +18277,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 96,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 96
+          "breakout": false,
+          "rs": 96,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18426,7 +18457,7 @@
     {
       "symbol": "SBCL",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18436,13 +18467,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 98,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 98
+          "breakout": false,
+          "rs": 98,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18553,7 +18586,9 @@
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 89
+          "breakout": true,
+          "rs": 89,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18567,7 +18602,7 @@
     {
       "symbol": "SHREEJISPG",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18577,13 +18612,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 98,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 98
+          "breakout": false,
+          "rs": 98,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18597,7 +18634,7 @@
     {
       "symbol": "SIGMAADV",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18607,13 +18644,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 99,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 99
+          "breakout": false,
+          "rs": 99,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18627,7 +18666,7 @@
     {
       "symbol": "SKYGOLD",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18637,13 +18676,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 98,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 98
+          "breakout": false,
+          "rs": 98,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
@@ -18846,7 +18887,7 @@
     {
       "symbol": "SYNCOMF",
       "confluence": false,
-      "approved_count": 0,
+      "approved_count": 1,
       "darvas": {
         "present": false,
         "approved": false,
@@ -18856,13 +18897,15 @@
       },
       "wave": {
         "present": true,
-        "approved": false,
+        "approved": true,
         "signal": "WATCH - in uptrend, await breakout",
         "score": 97,
         "detail": {
           "gate": true,
           "trend_ok": true,
-          "rs": 97
+          "breakout": false,
+          "rs": 97,
+          "mode": "soft"
         }
       },
       "daily_scanner": {
