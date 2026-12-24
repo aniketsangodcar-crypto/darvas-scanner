@@ -1,9 +1,18 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-23 15:22 IST",
+  "generated": "2026-12-24 15:43 IST",
   "market_mood": "",
   "ai_on": false,
-  "count": 0,
-  "names": [],
+  "count": 1,
+  "names": [
+    {
+      "symbol": "ENGINERSIN",
+      "verdict": "\u2014",
+      "one_line": "",
+      "reason": "",
+      "box_top": 323.65,
+      "news": []
+    }
+  ],
   "note": "Strict confluence: Darvas, NSE Scanner and Wave all agree the same day, then a daily AI news check. KEEP = clean, WATCH = keep an eye, EXIT = news says drop it. Research only, not advice."
 }
