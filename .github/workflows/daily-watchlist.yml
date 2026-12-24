@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -23,6 +24,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - name: Hand over to the merged repo (switches this workflow off once wave-screener can send the alerts)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if curl -fsS -m 20 "https://aniketsangodcar-crypto.github.io/wave-screener/status.json" | jq -e '.alerts == true' > /dev/null; then
+            echo "wave-screener now does this job; switching this workflow off"
+            gh workflow disable "$GITHUB_WORKFLOW" -R "$GITHUB_REPOSITORY"
+            gh run cancel "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY"
+            sleep 300
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:

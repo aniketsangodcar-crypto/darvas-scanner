@@ -1,3 +1,5 @@
+> **Moved.** This tool now lives in [wave-screener](https://github.com/aniketsangodcar-crypto/wave-screener/tree/main/tools/darvas) and at https://aniketsangodcar-crypto.github.io/wave-screener/darvas/. This repo is kept for its history.
+
 # Darvas Scanner v2 — NSE swing-trading intelligence
 
 A free, automated research and decision-support system for Indian equities. It looks for stocks with the potential for 3–4% swing moves using Darvas boxes, volume, trend, relative strength and market conditions. It runs on GitHub Actions and publishes to GitHub Pages. **It never places orders**, and its trades are paper trades.
